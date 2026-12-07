@@ -2,6 +2,7 @@ package com.example.demo.restaurant.internal.service;
 
 import com.example.demo.common.Cep;
 import com.example.demo.common.EnderecoEmbeddable;
+import com.example.demo.common.ImageStorageService;
 import com.example.demo.restaurant.internal.dto.CriarHorarioFuncionamentoRequest;
 import com.example.demo.restaurant.internal.dto.CriarHorarioFuncionamentoRequest.ItemHorarioRequest;
 import com.example.demo.restaurant.internal.dto.CriarRestauranteRequest;
@@ -17,6 +18,10 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.LocalTime;
@@ -27,6 +32,7 @@ import java.util.UUID;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -39,12 +45,15 @@ class RestauranteServiceTest {
     @Mock
     private UsuarioApi usuarioApi;
 
+    @Mock
+    private ImageStorageService storageService;
+
     @InjectMocks
     private RestauranteService restauranteService;
 
     @Test
     @DisplayName("Deve criar restaurante e vincular usuario criador como ADMIN")
-    void deveCriarRestauranteEVincularAdmin() {
+    void deveCriarRestauranteEVincularAdmin() throws IOException {
         UUID usuarioId = UUID.randomUUID();
         UUID restauranteId = UUID.randomUUID();
 
@@ -61,18 +70,23 @@ class RestauranteServiceTest {
                 "Melhor comida caseira",
                 "98988887777",
                 new BigDecimal("25.00"),
-                enderecoDto,
-                "restaurantes/logo.webp",
-                "restaurantes/banner.webp"
+                enderecoDto
         );
+
+        MultipartFile logo = new MockMultipartFile("logoArquivo", "logo.png", "image/png", "logo".getBytes());
+        MultipartFile banner = new MockMultipartFile("bannerArquivo", "banner.png", "image/png", "banner".getBytes());
 
         when(restauranteRepository.save(any(RestauranteEntity.class))).thenAnswer(invocation -> {
             RestauranteEntity entity = invocation.getArgument(0);
             entity.setId(restauranteId);
             return entity;
         });
+        when(storageService.armazenar(eq(logo), eq(ImageStorageService.TipoImagem.LOGO_RESTAURANTE)))
+                .thenReturn("/uploads/restaurantes/logos/logo.png");
+        when(storageService.armazenar(eq(banner), eq(ImageStorageService.TipoImagem.BANNER_RESTAURANTE)))
+                .thenReturn("/uploads/restaurantes/banners/banner.png");
 
-        RestauranteEntity salvo = restauranteService.criarRestaurante(request, usuarioId);
+        RestauranteEntity salvo = restauranteService.criarRestaurante(request, usuarioId, logo, banner);
 
         assertThat(salvo).isNotNull();
         assertThat(salvo.getId()).isEqualTo(restauranteId);
@@ -80,6 +94,8 @@ class RestauranteServiceTest {
         assertThat(salvo.getTelefone()).isEqualTo("98988887777");
         assertThat(salvo.getValorMinimoPedido()).isEqualByComparingTo("25.00");
         assertThat(salvo.getEndereco().getCep().cep()).isEqualTo("65043020");
+        assertThat(salvo.getLogoUrl()).isEqualTo("/uploads/restaurantes/logos/logo.png");
+        assertThat(salvo.getBannerUrl()).isEqualTo("/uploads/restaurantes/banners/banner.png");
 
         verify(restauranteRepository).save(any(RestauranteEntity.class));
         verify(usuarioApi).vincularUsuarioComoAdmin(usuarioId, restauranteId);
@@ -94,13 +110,12 @@ class RestauranteServiceTest {
         );
         var request = new CriarRestauranteRequest(
                 "Restaurante Repetido", "Descricao", "98988887777",
-                new BigDecimal("25.00"), enderecoDto,
-                "restaurantes/logo.webp", "restaurantes/banner.webp"
+                new BigDecimal("25.00"), enderecoDto
         );
 
         when(restauranteRepository.existsByNome("Restaurante Repetido")).thenReturn(true);
 
-        assertThatThrownBy(() -> restauranteService.criarRestaurante(request, usuarioId))
+        assertThatThrownBy(() -> restauranteService.criarRestaurante(request, usuarioId, null, null))
                 .isInstanceOf(RestauranteJaCadastradoException.class)
                 .hasMessageContaining("mesmo nome");
     }

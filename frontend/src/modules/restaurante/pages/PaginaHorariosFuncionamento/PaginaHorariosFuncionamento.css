@@ -1,0 +1,200 @@
+.horarios__aviso {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background-color: #fffbeb;
+  border: 1px solid #fde68a;
+  color: #92400e;
+}
+
+.horarios__aviso-icone {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: var(--cor-destaque-hover);
+}
+
+.horarios__aviso-texto {
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.horarios__erro {
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.84rem;
+}
+
+.horarios__lista-erros {
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.horarios__lista-dias {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.horarios__cartao-dia {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 18px 20px;
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+.horarios__dia-cabecalho {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.horarios__dia-identificacao {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.horarios__dia-icone {
+  color: var(--cor-primaria-escura);
+}
+
+.horarios__dia-nome {
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+}
+
+.horarios__dia-status {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 9px;
+  border-radius: 999px;
+}
+
+.horarios__dia-status--ativo {
+  background-color: #dcfce7;
+  color: #166534;
+}
+
+.horarios__dia-status--fechado {
+  background-color: #f1f5f9;
+  color: #64748b;
+}
+
+.horarios__btn-adicionar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  background-color: #f8fafc;
+  color: var(--cor-primaria-escura);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.horarios__btn-adicionar:hover {
+  background-color: #eef2f7;
+  border-color: #cbd5e1;
+}
+
+.horarios__dia-vazio {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 0.82rem;
+  color: var(--cor-texto-secundario);
+}
+
+.horarios__turnos {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.horarios__turno {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.horarios__turno-rotulo {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+  min-width: 58px;
+  padding-bottom: 10px;
+}
+
+.horarios__campo-hora {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.horarios__label-hora {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--cor-primaria-escura);
+}
+
+.horarios__input-hora {
+  padding: 8px 11px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: #1e293b;
+  background-color: var(--cor-fundo-input);
+  border: 1px solid var(--cor-borda-input);
+  border-radius: 6px;
+  outline: none;
+  min-width: 132px;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.horarios__input-hora:focus {
+  background-color: #ffffff;
+  border-color: var(--cor-primaria-escura);
+}
+
+.horarios__separador {
+  font-size: 0.82rem;
+  color: var(--cor-texto-secundario);
+  padding-bottom: 10px;
+}
+
+.horarios__btn-remover {
+  height: 36px;
+  width: 36px;
+  border-radius: 6px;
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #dc2626;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.horarios__btn-remover:hover {
+  background-color: #fee2e2;
+}

@@ -1,0 +1,209 @@
+.formulario-restaurante {
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.formulario-restaurante__erro {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #dc2626;
+  font-size: 0.82rem;
+  white-space: pre-line;
+}
+
+.formulario-restaurante__lista-erros {
+  margin-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.formulario-restaurante__secao {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.formulario-restaurante__secao + .formulario-restaurante__secao {
+  padding-top: 20px;
+  border-top: 1px solid #f1f5f9;
+}
+
+.formulario-restaurante__secao-titulo {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+}
+
+.formulario-restaurante__grade {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px 16px;
+}
+
+.formulario-restaurante__campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.formulario-restaurante__campo--largura-total {
+  grid-column: 1 / -1;
+}
+
+.formulario-restaurante__label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--cor-primaria-escura);
+}
+
+.formulario-restaurante__input,
+.formulario-restaurante__textarea {
+  width: 100%;
+  padding: 10px 13px;
+  font-size: 0.85rem;
+  font-family: inherit;
+  color: #1e293b;
+  background-color: var(--cor-fundo-input);
+  border: 1px solid var(--cor-borda-input);
+  border-radius: 6px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.formulario-restaurante__textarea {
+  resize: vertical;
+  min-height: 78px;
+}
+
+.formulario-restaurante__input:focus,
+.formulario-restaurante__textarea:focus {
+  background-color: #ffffff;
+  border-color: var(--cor-primaria-escura);
+}
+
+/* Upload de imagens (Identidade Visual) */
+.formulario-restaurante__input-arquivo {
+  display: none;
+}
+
+.formulario-restaurante__upload {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 20px 14px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 8px;
+  background-color: var(--cor-fundo-input);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.formulario-restaurante__upload:hover {
+  border-color: var(--cor-destaque);
+  background-color: #fffbf2;
+}
+
+.formulario-restaurante__upload-icone {
+  color: var(--cor-primaria-escura);
+}
+
+.formulario-restaurante__upload-texto {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--cor-primaria-escura);
+}
+
+.formulario-restaurante__upload-dica {
+  font-size: 0.72rem;
+  color: var(--cor-texto-secundario);
+}
+
+.formulario-restaurante__preview-box {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  background-color: #f8fafc;
+}
+
+.formulario-restaurante__preview-img {
+  object-fit: cover;
+  border-radius: 6px;
+  border: 1px solid #e2e8f0;
+  flex-shrink: 0;
+}
+
+.formulario-restaurante__preview-img--logo {
+  width: 52px;
+  height: 52px;
+}
+
+.formulario-restaurante__preview-img--banner {
+  width: 84px;
+  height: 52px;
+}
+
+.formulario-restaurante__preview-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  flex: 1;
+}
+
+.formulario-restaurante__preview-nome {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--cor-primaria-escura);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.formulario-restaurante__preview-remover {
+  align-self: flex-start;
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: #dc2626;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.formulario-restaurante__preview-remover:hover {
+  text-decoration: underline;
+}
+
+.formulario-restaurante__rodape {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #f1f5f9;
+}
+
+@media (max-width: 600px) {
+  .formulario-restaurante {
+    padding: 20px;
+  }
+
+  .formulario-restaurante__grade {
+    grid-template-columns: 1fr;
+  }
+}

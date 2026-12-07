@@ -1,5 +1,7 @@
 package com.example.demo.restaurant.internal.service;
 
+import com.example.demo.common.ImageStorageService;
+import com.example.demo.restaurant.internal.dto.AtualizarRestauranteRequest;
 import com.example.demo.restaurant.internal.dto.CriarHorarioFuncionamentoRequest;
 import com.example.demo.restaurant.internal.dto.CriarRestauranteRequest;
 import com.example.demo.restaurant.internal.entity.HorarioFuncionamentoEntity;
@@ -13,7 +15,10 @@ import com.example.demo.usuario.UsuarioApi;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
+import java.math.BigDecimal;
 import java.time.DayOfWeek;
 import java.time.Instant;
 import java.time.LocalDateTime;
@@ -25,12 +30,17 @@ import java.util.UUID;
 @Service
 @RequiredArgsConstructor
 public class RestauranteService {
-
     private final RestauranteRepository restauranteRepository;
     private final UsuarioApi usuarioApi;
+    private final ImageStorageService storageService;
 
     @Transactional
-    public RestauranteEntity criarRestaurante(CriarRestauranteRequest request, UUID usuarioCriadorId) {
+    public RestauranteEntity criarRestaurante(
+            CriarRestauranteRequest request,
+            UUID usuarioCriadorId,
+            MultipartFile logo,
+            MultipartFile banner
+    ) throws IOException {
         if (usuarioCriadorId == null) {
             throw new IllegalArgumentException("Usuário criador é obrigatório para cadastrar o restaurante.");
         }
@@ -40,12 +50,41 @@ public class RestauranteService {
         }
 
         RestauranteEntity novoRestaurante = request.toEntity();
+
+        novoRestaurante.setLogoUrl(storageService.armazenar(logo, ImageStorageService.TipoImagem.LOGO_RESTAURANTE));
+        novoRestaurante.setBannerUrl(storageService.armazenar(banner, ImageStorageService.TipoImagem.BANNER_RESTAURANTE));
         RestauranteEntity restauranteSalvo = restauranteRepository.save(novoRestaurante);
 
         // Vincula o usuário criador como ADMIN através da API pública do módulo usuario
         usuarioApi.vincularUsuarioComoAdmin(usuarioCriadorId, restauranteSalvo.getId());
 
         return restauranteSalvo;
+    }
+
+    @Transactional
+    public RestauranteEntity atualizarRestaurante(
+            UUID restauranteId,
+            AtualizarRestauranteRequest request,
+            MultipartFile logo,
+            MultipartFile banner
+    ) throws IOException {
+        RestauranteEntity restaurante = consultaRestauranteSeValido(restauranteId);
+
+        if (restauranteRepository.existsByNomeAndIdNot(request.nome(), restauranteId)) {
+            throw new RestauranteJaCadastradoException("Já existe um restaurante cadastrado com o mesmo nome.");
+        }
+
+        restaurante.setNome(request.nome());
+        restaurante.setDescricao(request.descricao());
+        restaurante.setTelefone(request.telefone());
+        restaurante.setValorMinimoPedido(
+                request.valorMinimoPedido() != null ? request.valorMinimoPedido() : BigDecimal.ZERO
+        );
+        restaurante.setEndereco(request.endereco().toEmbeddable());
+        restaurante.setLogoUrl(storageService.armazenar(logo, ImageStorageService.TipoImagem.LOGO_RESTAURANTE));
+        restaurante.setBannerUrl(storageService.armazenar(banner, ImageStorageService.TipoImagem.BANNER_RESTAURANTE));
+
+        return restauranteRepository.save(restaurante);
     }
 
     @Transactional

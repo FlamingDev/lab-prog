@@ -1,8 +1,10 @@
 import { useNavigate } from 'react-router-dom';
+import { Clock, Pencil } from 'lucide-react';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import './BarraLateralEstoque.css';
 
 export function BarraLateralEstoque({
+  restauranteId,
   nomeRestaurante,
   abaAtiva,
   aoMudarAba,
@@ -14,8 +16,18 @@ export function BarraLateralEstoque({
   function selecionarSecaoEstoque(aba) {
     if (aoMudarAba) {
       aoMudarAba(aba);
+    } else if (restauranteId) {
+      navigate(`/restaurantes/${restauranteId}/estoque`, { state: { aba } });
     } else {
       navigate('/estoque', { state: { aba } });
+    }
+  }
+
+  function navegarParaCategorias() {
+    if (restauranteId) {
+      navigate(`/restaurantes/${restauranteId}/categorias`);
+    } else {
+      navigate('/categorias');
     }
   }
 
@@ -48,7 +60,7 @@ export function BarraLateralEstoque({
             <span className="barra-lateral__marca-nome">
               {nomeRestaurante || 'Hardees'}
             </span>
-            <span className="barra-lateral__marca-sub">Sistema PDV</span>
+            <span className="barra-lateral__marca-sub">Sistema de Gestão</span>
           </div>
         )}
       </div>
@@ -63,10 +75,33 @@ export function BarraLateralEstoque({
           <li>
             <button
               type="button"
+              className="barra-lateral__item"
+              onClick={() => navigate('/')}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                width="17"
+                height="17"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+                <polyline points="9 22 9 12 15 12 15 22" />
+              </svg>
+              {!recolhida && <span>Meus Restaurantes</span>}
+            </button>
+          </li>
+
+          <li>
+            <button
+              type="button"
               className={`barra-lateral__item ${
                 abaAtiva === 'categorias' ? 'barra-lateral__item--ativo' : ''
               }`.trim()}
-              onClick={() => navigate('/categorias')}
+              onClick={navegarParaCategorias}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -137,6 +172,27 @@ export function BarraLateralEstoque({
               {!recolhida && <span>Produtos e Fichas Técnicas</span>}
             </button>
           </li>
+
+          {restauranteId && (
+            <>
+              <li>
+                <button
+                  type="button"
+                  className={`barra-lateral__item ${
+                    abaAtiva === 'horarios' ? 'barra-lateral__item--ativo' : ''
+                  }`.trim()}
+                  onClick={() =>
+                    navigate(`/restaurantes/${restauranteId}/horarios`)
+                  }
+                >
+                  <Clock size={17} />
+                  {!recolhida && <span>Horários de Funcionamento</span>}
+                </button>
+              </li>
+
+
+            </>
+          )}
         </ul>
       </nav>
 

@@ -1,0 +1,50 @@
+.pagina-novo-restaurante {
+  min-height: 100vh;
+  width: 100%;
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+}
+
+.pagina-novo-restaurante__conteudo {
+  flex: 1;
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  padding: 28px 24px 52px;
+}
+
+.pagina-novo-restaurante__voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: transparent;
+  border: none;
+  color: var(--cor-texto-secundario);
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 4px 0;
+  margin-bottom: 14px;
+  transition: color 0.15s ease;
+}
+
+.pagina-novo-restaurante__voltar:hover {
+  color: var(--cor-primaria-escura);
+}
+
+.pagina-novo-restaurante__cabecalho {
+  margin-bottom: 22px;
+}
+
+.pagina-novo-restaurante__titulo {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+  margin-bottom: 4px;
+}
+
+.pagina-novo-restaurante__subtitulo {
+  font-size: 0.86rem;
+  color: var(--cor-texto-secundario);
+}

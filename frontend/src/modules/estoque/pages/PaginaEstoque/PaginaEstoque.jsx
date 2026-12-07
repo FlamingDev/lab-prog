@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { Button, Toast } from '@/components/ui';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import { BarraLateralEstoque } from '@/modules/estoque/components/BarraLateralEstoque/BarraLateralEstoque';
@@ -20,12 +20,16 @@ import {
   criarProduto,
   listarProdutos,
 } from '@/modules/estoque/services/ProdutoService';
-import { buscarPrimeiroRestauranteDoUsuario } from '@/modules/restaurante/services/RestauranteService';
+import {
+  buscarPrimeiroRestauranteDoUsuario,
+  buscarRestaurantePorId,
+} from '@/modules/restaurante/services/RestauranteService';
 import './PaginaEstoque.css';
 
 export function PaginaEstoque() {
   const { token } = useAuth();
   const location = useLocation();
+  const { restauranteId } = useParams();
 
   const [sidebarRecolhida, setSidebarRecolhida] = useState(false);
   const [abaAtiva, setAbaAtiva] = useState(
@@ -53,18 +57,21 @@ export function PaginaEstoque() {
       setCarregando(true);
       setErroGeral('');
 
-      const primeiroRestaurante = await buscarPrimeiroRestauranteDoUsuario(token);
-      if (!primeiroRestaurante) {
+      const restauranteAtual = restauranteId
+        ? await buscarRestaurantePorId(restauranteId, token)
+        : await buscarPrimeiroRestauranteDoUsuario(token);
+
+      if (!restauranteAtual) {
         setRestaurante(null);
         setErroGeral('Nenhum restaurante vinculado à sua conta foi encontrado.');
         return;
       }
 
-      setRestaurante(primeiroRestaurante);
+      setRestaurante(restauranteAtual);
 
       const [listaIngredientes, listaProdutos] = await Promise.all([
-        listarIngredientes(primeiroRestaurante.id, token),
-        listarProdutos(primeiroRestaurante.id, token),
+        listarIngredientes(restauranteAtual.id, token),
+        listarProdutos(restauranteAtual.id, token),
       ]);
 
       setIngredientes(listaIngredientes);
@@ -74,7 +81,7 @@ export function PaginaEstoque() {
     } finally {
       setCarregando(false);
     }
-  }, [token]);
+  }, [restauranteId, token]);
 
   useEffect(() => {
     carregarDadosDoRestaurante();
@@ -210,6 +217,7 @@ export function PaginaEstoque() {
   return (
     <div className="pagina-estoque">
       <BarraLateralEstoque
+        restauranteId={restaurante?.id || restauranteId}
         nomeRestaurante={restaurante?.nome}
         abaAtiva={abaAtiva}
         aoMudarAba={setAbaAtiva}

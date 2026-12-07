@@ -7,10 +7,13 @@ import com.example.demo.usuario.UsuarioApi;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.UUID;
 
@@ -24,15 +27,17 @@ public class RestauranteController {
 
 
     // TODO ativar restaurante
-    @PostMapping
+    @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<RestauranteResponseDto> criarRestaurante(
-            @RequestBody @Valid CriarRestauranteRequest request,
+            @RequestPart("dados") @Valid CriarRestauranteRequest request,
+            @RequestPart(value = "logoArquivo", required = false) MultipartFile logo,
+            @RequestPart(value = "bannerArquivo", required = false) MultipartFile banner,
             Authentication authentication
-    ) {
+    ) throws IOException {
         // obtém o uuid do usuário atraves do username do spring security
         UUID usuarioId = usuarioApi.buscarIdPorUsername(authentication.getName());
         // usuário vira automaticamente admin no restaurante
-        RestauranteEntity restauranteSalvo = restauranteService.criarRestaurante(request, usuarioId);
+        RestauranteEntity restauranteSalvo = restauranteService.criarRestaurante(request, usuarioId, logo, banner);
 
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(RestauranteResponseDto.fromEntity(restauranteSalvo, false));
@@ -46,6 +51,19 @@ public class RestauranteController {
         boolean aberto = restauranteService.restauranteEstaAberto(restauranteId);
 
         return ResponseEntity.ok(RestauranteResponseDto.fromEntity(restaurante, aberto));
+    }
+
+    @PutMapping(value = "/{restauranteId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<RestauranteResponseDto> atualizarRestaurante(
+            @PathVariable UUID restauranteId,
+            @RequestPart("dados") @Valid AtualizarRestauranteRequest request,
+            @RequestPart(value = "logoArquivo", required = false) MultipartFile logo,
+            @RequestPart(value = "bannerArquivo", required = false) MultipartFile banner
+            ) throws IOException {
+        RestauranteEntity restauranteAtualizado = restauranteService.atualizarRestaurante(restauranteId, request, logo, banner);
+        boolean aberto = restauranteService.restauranteEstaAberto(restauranteAtualizado);
+
+        return ResponseEntity.ok(RestauranteResponseDto.fromEntity(restauranteAtualizado, aberto));
     }
 
     @PutMapping("/{restauranteId}/horarios")

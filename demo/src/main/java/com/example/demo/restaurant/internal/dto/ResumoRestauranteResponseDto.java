@@ -1,6 +1,6 @@
 package com.example.demo.restaurant.internal.dto;
 
-import com.example.demo.common.StorageUrlResolver;
+//import com.example.demo.common.StorageUrlResolver;
 import com.example.demo.restaurant.internal.entity.RestauranteEntity;
 
 import java.util.UUID;
@@ -17,8 +17,8 @@ public record ResumoRestauranteResponseDto(
         return new ResumoRestauranteResponseDto(
                 entity.getId(),
                 entity.getNome(),
-                StorageUrlResolver.resolve(entity.getLogoUrl()),
-                StorageUrlResolver.resolve(entity.getBannerUrl()),
+                entity.getLogoUrl(),
+                entity.getBannerUrl(),
                 aberto,
                 entity.getAtivo()
         );

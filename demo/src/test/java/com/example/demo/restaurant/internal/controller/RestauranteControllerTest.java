@@ -15,19 +15,22 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.http.MediaType;
+import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.UUID;
 
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.multipart;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
@@ -52,8 +55,8 @@ class RestauranteControllerTest {
     }
 
     @Test
-    @DisplayName("Deve retornar 200 OK quando o DTO for válido e usuário autenticado")
-    void deveRetornar200QuandoDtoForValido() throws Exception {
+    @DisplayName("Deve retornar 201 Created quando o DTO for válido e usuário autenticado")
+    void deveRetornar201QuandoDtoForValido() throws Exception {
         UUID usuarioId = UUID.randomUUID();
         UUID restauranteId = UUID.randomUUID();
 
@@ -63,8 +66,6 @@ class RestauranteControllerTest {
                     "descricao": "Melhor comida brasileira",
                     "telefone": "98988776655",
                     "valorMinimoPedido": 20.00,
-                    "logoUrl": "restaurantes/logo.webp",
-                    "bannerUrl": "restaurantes/banner.webp",
                     "endereco": {
                         "cep": "65043-020",
                         "logradouro": "Rua do Sol",
@@ -74,6 +75,25 @@ class RestauranteControllerTest {
                     }
                 }
                 """;
+
+        MockMultipartFile dadosPart = new MockMultipartFile(
+                "dados",
+                "",
+                MediaType.APPLICATION_JSON_VALUE,
+                jsonValido.getBytes(StandardCharsets.UTF_8)
+        );
+        MockMultipartFile logoPart = new MockMultipartFile(
+                "logoArquivo",
+                "logo.png",
+                MediaType.IMAGE_PNG_VALUE,
+                "conteudo-logo".getBytes(StandardCharsets.UTF_8)
+        );
+        MockMultipartFile bannerPart = new MockMultipartFile(
+                "bannerArquivo",
+                "banner.png",
+                MediaType.IMAGE_PNG_VALUE,
+                "conteudo-banner".getBytes(StandardCharsets.UTF_8)
+        );
 
         when(usuarioApi.buscarIdPorUsername("user@teste.com")).thenReturn(usuarioId);
 
@@ -95,16 +115,17 @@ class RestauranteControllerTest {
         );
         entity.setId(restauranteId);
 
-        when(restauranteService.criarRestaurante(any(CriarRestauranteRequest.class), eq(usuarioId)))
+        when(restauranteService.criarRestaurante(any(CriarRestauranteRequest.class), eq(usuarioId), any(), any()))
                 .thenReturn(entity);
 
         var auth = new UsernamePasswordAuthenticationToken("user@teste.com", null, List.of());
 
-        mockMvc.perform(post("/api/restaurantes")
-                        .principal(auth)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonValido))
-                .andExpect(status().isOk())
+        mockMvc.perform(multipart("/api/restaurantes")
+                        .file(dadosPart)
+                        .file(logoPart)
+                        .file(bannerPart)
+                        .principal(auth))
+                .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.id").value(restauranteId.toString()))
                 .andExpect(jsonPath("$.nome").value("Restaurante Bom Sabor"))
                 .andExpect(jsonPath("$.telefone").value("98988776655"))
@@ -115,10 +136,15 @@ class RestauranteControllerTest {
     @DisplayName("Deve retornar 400 Bad Request quando o DTO for mal formado")
     void deveRetornar400QuandoDtoForMalFormado() throws Exception {
         String jsonMalFormado = "{}";
+        MockMultipartFile dadosPart = new MockMultipartFile(
+                "dados",
+                "",
+                MediaType.APPLICATION_JSON_VALUE,
+                jsonMalFormado.getBytes(StandardCharsets.UTF_8)
+        );
 
-        mockMvc.perform(post("/api/restaurantes")
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonMalFormado))
+        mockMvc.perform(multipart("/api/restaurantes")
+                        .file(dadosPart))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.mensagem").value("Erro de validação nos campos da requisição"))
@@ -136,8 +162,6 @@ class RestauranteControllerTest {
                     "descricao": "Descricao",
                     "telefone": "98988776655",
                     "valorMinimoPedido": 10.00,
-                    "logoUrl": "restaurantes/logo.webp",
-                    "bannerUrl": "restaurantes/banner.webp",
                     "endereco": {
                         "cep": "65043-020",
                         "logradouro": "Rua do Sol",
@@ -147,16 +171,22 @@ class RestauranteControllerTest {
                 }
                 """;
 
+        MockMultipartFile dadosPart = new MockMultipartFile(
+                "dados",
+                "",
+                MediaType.APPLICATION_JSON_VALUE,
+                jsonValido.getBytes(StandardCharsets.UTF_8)
+        );
+
         when(usuarioApi.buscarIdPorUsername("user@teste.com")).thenReturn(usuarioId);
-        when(restauranteService.criarRestaurante(any(CriarRestauranteRequest.class), eq(usuarioId)))
+        when(restauranteService.criarRestaurante(any(CriarRestauranteRequest.class), eq(usuarioId), isNull(), isNull()))
                 .thenThrow(new RestauranteJaCadastradoException("Já existe um restaurante cadastrado com o telefone informado."));
 
         var auth = new UsernamePasswordAuthenticationToken("user@teste.com", null, List.of());
 
-        mockMvc.perform(post("/api/restaurantes")
-                        .principal(auth)
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content(jsonValido))
+        mockMvc.perform(multipart("/api/restaurantes")
+                        .file(dadosPart)
+                        .principal(auth))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.status").value(400))
                 .andExpect(jsonPath("$.mensagem").value("Já existe um restaurante cadastrado com o telefone informado."));

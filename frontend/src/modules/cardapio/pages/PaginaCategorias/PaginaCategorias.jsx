@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
 import { Button, Toast } from '@/components/ui';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import { ModalCategoria } from '@/modules/cardapio/components/ModalCategoria/ModalCategoria';
@@ -10,11 +11,15 @@ import {
   listarCategorias,
 } from '@/modules/cardapio/services/CategoriaService';
 import { BarraLateralEstoque } from '@/modules/estoque/components/BarraLateralEstoque/BarraLateralEstoque';
-import { buscarPrimeiroRestauranteDoUsuario } from '@/modules/restaurante/services/RestauranteService';
+import {
+  buscarPrimeiroRestauranteDoUsuario,
+  buscarRestaurantePorId,
+} from '@/modules/restaurante/services/RestauranteService';
 import '@/modules/estoque/pages/PaginaEstoque/PaginaEstoque.css';
 
 export function PaginaCategorias() {
   const { token } = useAuth();
+  const { restauranteId } = useParams();
 
   const [sidebarRecolhida, setSidebarRecolhida] = useState(false);
   const [restaurante, setRestaurante] = useState(null);
@@ -33,16 +38,19 @@ export function PaginaCategorias() {
       setCarregando(true);
       setErroGeral('');
 
-      const primeiroRestaurante = await buscarPrimeiroRestauranteDoUsuario(token);
-      if (!primeiroRestaurante) {
+      const restauranteAtual = restauranteId
+        ? await buscarRestaurantePorId(restauranteId, token)
+        : await buscarPrimeiroRestauranteDoUsuario(token);
+
+      if (!restauranteAtual) {
         setRestaurante(null);
         setErroGeral('Nenhum restaurante vinculado à sua conta foi encontrado.');
         return;
       }
 
-      setRestaurante(primeiroRestaurante);
+      setRestaurante(restauranteAtual);
       const listaCategorias = await listarCategorias(
-        primeiroRestaurante.id,
+        restauranteAtual.id,
         token
       );
       setCategorias(listaCategorias);
@@ -51,7 +59,7 @@ export function PaginaCategorias() {
     } finally {
       setCarregando(false);
     }
-  }, [token]);
+  }, [restauranteId, token]);
 
   useEffect(() => {
     carregarDados();
@@ -110,6 +118,7 @@ export function PaginaCategorias() {
   return (
     <div className="pagina-estoque">
       <BarraLateralEstoque
+        restauranteId={restaurante?.id || restauranteId}
         nomeRestaurante={restaurante?.nome}
         abaAtiva="categorias"
         recolhida={sidebarRecolhida}

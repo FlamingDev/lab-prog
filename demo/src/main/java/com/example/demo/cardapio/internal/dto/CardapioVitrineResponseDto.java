@@ -5,7 +5,7 @@ import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.GrupoOpcaoEntity;
 import com.example.demo.cardapio.internal.entity.ItemCardapioEntity;
 import com.example.demo.cardapio.internal.entity.OpcaoItemEntity;
-import com.example.demo.common.StorageUrlResolver;
+//import com.example.demo.common.StorageUrlResolver;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -67,7 +67,7 @@ public record CardapioVitrineResponseDto(
                     entity.getId(),
                     entity.getNomeComercial(),
                     entity.getDescricao(),
-                    StorageUrlResolver.resolve(entity.getImagemUrl()),
+                    entity.getImagemUrl(),
                     entity.getPreco(),
                     entity.getTempoPreparo(),
                     entity.getDisponivel(),
@@ -131,7 +131,7 @@ public record CardapioVitrineResponseDto(
                 entity.getRestauranteId(),
                 entity.getNome(),
                 entity.getDescricao(),
-                StorageUrlResolver.resolve(entity.getBannerUri()),
+                entity.getBannerUri(),
                 categoriasAtivasDto
         );
     }

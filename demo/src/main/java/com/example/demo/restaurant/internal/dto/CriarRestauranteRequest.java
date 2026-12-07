@@ -30,15 +30,7 @@ public record CriarRestauranteRequest(
 
         @NotNull(message = "O endereço é obrigatório")
         @Valid
-        EnderecoRequestDto endereco,
-
-        @NotBlank(message = "A logo do restaurante é obrigatória")
-        @Size(max = 500, message = "O caminho da logo deve ter no máximo 500 caracteres")
-        String logoUrl,
-
-        @NotBlank(message = "O banner do restaurante é obrigatório")
-        @Size(max = 500, message = "O caminho do banner deve ter no máximo 500 caracteres")
-        String bannerUrl
+        EnderecoRequestDto endereco
 ) {
 
     public record EnderecoRequestDto(
@@ -72,15 +64,12 @@ public record CriarRestauranteRequest(
         var enderecoEmbeddable = this.endereco != null ? this.endereco.toEmbeddable() : null;
         var valorMinimo = this.valorMinimoPedido != null ? this.valorMinimoPedido : BigDecimal.ZERO;
 
-        var restaurante = new RestauranteEntity(
+        return new RestauranteEntity(
                 this.nome,
+                this.descricao,
                 this.telefone,
-                enderecoEmbeddable,
                 valorMinimo,
-                this.logoUrl,
-                this.bannerUrl
+                enderecoEmbeddable
         );
-        restaurante.setDescricao(this.descricao);
-        return restaurante;
     }
 }

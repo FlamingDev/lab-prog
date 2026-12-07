@@ -34,10 +34,10 @@ public class RestauranteEntity{
     @Column(nullable = false)
     private String telefone;
 
-    @Column(name = "logo_url", nullable = false, length = 500)
+    @Column(name = "logo_url", length = 500)
     private String logoUrl;
 
-    @Column(name = "banner_url", nullable = false, length = 500)
+    @Column(name = "banner_url", length = 500)
     private String bannerUrl;
 
     @Column(nullable = false)
@@ -74,6 +74,15 @@ public class RestauranteEntity{
         this.bannerUrl = Objects.requireNonNull(bannerUrl, "Banner do restaurante é obrigatório.");
         this.ativo = false;
         this.valorMinimoPedido = valorMinimoPedido;
+    }
+
+    public RestauranteEntity(String nome, String descricao, String telefone, BigDecimal valorMinimoPedido, EnderecoEmbeddable endereco) {
+        this.nome = nome;
+        this.descricao = descricao;
+        this.telefone = telefone;
+        this.valorMinimoPedido = valorMinimoPedido;
+        this.endereco = endereco;
+        this.ativo = false;
     }
 
     public void abrirTemporariamente(Instant validoAte) {

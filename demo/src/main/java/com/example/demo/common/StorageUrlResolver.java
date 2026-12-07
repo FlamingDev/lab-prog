@@ -2,7 +2,7 @@ package com.example.demo.common;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Component;
-
+/*
 @Component
 public class StorageUrlResolver {
 
@@ -27,4 +27,4 @@ public class StorageUrlResolver {
         String cleanKey = relativeKey.startsWith("/") ? relativeKey.substring(1) : relativeKey;
         return baseUrl + "/" + cleanKey;
     }
-}
+}*/

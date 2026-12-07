@@ -2,7 +2,7 @@ package com.example.demo.cardapio.internal.dto;
 
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CardapioEntity;
-import com.example.demo.common.StorageUrlResolver;
+//import com.example.demo.common.StorageUrlResolver;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -56,7 +56,7 @@ public record CardapioResponseDto(
                 entity.getRestauranteId(),
                 entity.getNome(),
                 entity.getDescricao(),
-                StorageUrlResolver.resolve(entity.getBannerUri()),
+                entity.getBannerUri(),
                 entity.getAtivo(),
                 entity.getDataCriacao(),
                 categoriasDto

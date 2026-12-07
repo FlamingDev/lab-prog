@@ -1,7 +1,6 @@
 package com.example.demo.restaurant.internal.dto;
 
 import com.example.demo.common.EnderecoEmbeddable;
-import com.example.demo.common.StorageUrlResolver;
 import com.example.demo.restaurant.internal.entity.HorarioFuncionamentoEntity;
 import com.example.demo.restaurant.internal.entity.RestauranteEntity;
 
@@ -52,8 +51,8 @@ public record RestauranteResponseDto(
                 entity.getNome(),
                 entity.getDescricao(),
                 entity.getTelefone(),
-                StorageUrlResolver.resolve(entity.getLogoUrl()),
-                StorageUrlResolver.resolve(entity.getBannerUrl()),
+                entity.getLogoUrl(),
+                entity.getBannerUrl(),
                 entity.getAtivo(),
                 aberto,
                 entity.getValorMinimoPedido(),
