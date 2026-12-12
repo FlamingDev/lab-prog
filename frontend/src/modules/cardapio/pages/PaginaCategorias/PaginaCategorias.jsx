@@ -23,7 +23,7 @@ export function PaginaCategorias() {
   const { token } = useAuth();
   const { restauranteId } = useParams();
 
-  const [sidebarRecolhida, setSidebarRecolhida] = useState(false);
+  const [sidebarRecolhida, setSidebarRecolhida] = useState(true);
   const [restaurante, setRestaurante] = useState(null);
   const [categorias, setCategorias] = useState([]);
   const [carregando, setCarregando] = useState(true);
@@ -125,6 +125,7 @@ export function PaginaCategorias() {
         logoRestaurante={resolverUrlRecurso(restaurante?.logoUrl)}
         abaAtiva="categorias"
         recolhida={sidebarRecolhida}
+        aoMudarRecolhida={setSidebarRecolhida}
       />
 
       <div className="pagina-estoque__area-principal">

@@ -84,7 +84,7 @@ public class CardapioService {
      * Busca um cardápio por ID (mesmo que inativo) com todas as suas categorias vinculadas.
      */
     @Transactional(readOnly = true)
-    public CardapioEntity buscarCardapioParaGerenciamento(UUID restauranteId, UUID cardapioId) {
+    public CardapioEntity buscarCardapioPorId(UUID restauranteId, UUID cardapioId) {
         return consultaCardapioSeValido(restauranteId, cardapioId);
     }
 

@@ -158,7 +158,7 @@ export function PaginaHorariosFuncionamento() {
   const { token } = useAuth();
   const { restauranteId } = useParams();
 
-  const [sidebarRecolhida, setSidebarRecolhida] = useState(false);
+  const [sidebarRecolhida, setSidebarRecolhida] = useState(true);
   const [restaurante, setRestaurante] = useState(null);
   const [horariosPorDia, setHorariosPorDia] = useState(criarMapaDiasVazio);
   const [carregando, setCarregando] = useState(true);
@@ -258,6 +258,7 @@ export function PaginaHorariosFuncionamento() {
         logoRestaurante={resolverUrlRecurso(restaurante?.logoUrl)}
         abaAtiva="horarios"
         recolhida={sidebarRecolhida}
+        aoMudarRecolhida={setSidebarRecolhida}
       />
 
       <div className="pagina-estoque__area-principal">

@@ -1,5 +1,6 @@
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock, Pencil } from 'lucide-react';
+import { Clock } from 'lucide-react';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import './BarraLateralEstoque.css';
 
@@ -9,10 +10,32 @@ export function BarraLateralEstoque({
   logoRestaurante,
   abaAtiva,
   aoMudarAba,
-  recolhida = false,
+  recolhida,
+  aoMudarRecolhida,
 }) {
   const { usuarioLogado, encerrarSessao } = useAuth();
   const navigate = useNavigate();
+  const asideRef = useRef(null);
+  const [recolhidaInterna, setRecolhidaInterna] = useState(true);
+
+  const estaRecolhida = recolhida ?? recolhidaInterna;
+
+  const definirRecolhida = useCallback(
+    (valor) => {
+      if (aoMudarRecolhida) {
+        aoMudarRecolhida(valor);
+      } else {
+        setRecolhidaInterna(valor);
+      }
+    },
+    [aoMudarRecolhida]
+  );
+
+  useLayoutEffect(() => {
+    if (asideRef.current?.matches(':hover')) {
+      definirRecolhida(false);
+    }
+  }, [definirRecolhida]);
 
   function selecionarSecaoEstoque(aba) {
     if (aoMudarAba) {
@@ -34,54 +57,55 @@ export function BarraLateralEstoque({
 
   return (
     <aside
+      ref={asideRef}
       className={`barra-lateral ${
-        recolhida ? 'barra-lateral--recolhida' : ''
+        estaRecolhida ? 'barra-lateral--recolhida' : ''
       }`.trim()}
+      onMouseEnter={() => definirRecolhida(false)}
+      onMouseMove={() => {
+        if (estaRecolhida) {
+          definirRecolhida(false);
+        }
+      }}
+      onMouseLeave={() => definirRecolhida(true)}
     >
       {/* Topo: Marca / Restaurante */}
       <div className="barra-lateral__topo">
-        {
-          logoRestaurante ? (
-            <img
-              src={logoRestaurante}
-              alt="Logo Restaurante"
-              width="40"
-              height="40"
-            />
-          ) : (
-            <div className="barra-lateral__logo" aria-hidden="true">
-              <svg
-                viewBox="0 0 24 24"
-                width="20"
-                height="20"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-                <path d="M7 2v20" />
-                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
-              </svg>
-            </div>
-          )
-        }
-        {!recolhida && (
-          <div className="barra-lateral__marca-textos">
-            <span className="barra-lateral__marca-nome">
-              {nomeRestaurante}
-            </span>
-            <span className="barra-lateral__marca-sub">Sistema de Gestão</span>
+        {logoRestaurante ? (
+          <img
+            src={logoRestaurante}
+            alt="Logo Restaurante"
+            className="barra-lateral__logo-img"
+            width="34"
+            height="34"
+          />
+        ) : (
+          <div className="barra-lateral__logo" aria-hidden="true">
+            <svg
+              viewBox="0 0 24 24"
+              width="20"
+              height="20"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+              <path d="M7 2v20" />
+              <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+            </svg>
           </div>
         )}
+        <div className="barra-lateral__marca-textos">
+          <span className="barra-lateral__marca-nome">{nomeRestaurante}</span>
+          <span className="barra-lateral__marca-sub">Sistema de Gestão</span>
+        </div>
       </div>
 
       {/* Menu Principal */}
       <nav className="barra-lateral__nav">
-        {!recolhida && (
-          <span className="barra-lateral__secao-titulo">Menu Principal</span>
-        )}
+        <span className="barra-lateral__secao-titulo">Menu Principal</span>
 
         <ul className="barra-lateral__lista">
           <li>
@@ -89,6 +113,7 @@ export function BarraLateralEstoque({
               type="button"
               className="barra-lateral__item"
               onClick={() => navigate('/')}
+              title="Meus Restaurantes"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -103,7 +128,9 @@ export function BarraLateralEstoque({
                 <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
                 <polyline points="9 22 9 12 15 12 15 22" />
               </svg>
-              {!recolhida && <span>Meus Restaurantes</span>}
+              <span className="barra-lateral__item-texto">
+                Meus Restaurantes
+              </span>
             </button>
           </li>
 
@@ -114,6 +141,7 @@ export function BarraLateralEstoque({
                 abaAtiva === 'categorias' ? 'barra-lateral__item--ativo' : ''
               }`.trim()}
               onClick={navegarParaCategorias}
+              title="Categorias"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -128,7 +156,7 @@ export function BarraLateralEstoque({
                 <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
                 <line x1="7" y1="7" x2="7.01" y2="7" />
               </svg>
-              {!recolhida && <span>Categorias</span>}
+              <span className="barra-lateral__item-texto">Categorias</span>
             </button>
           </li>
 
@@ -139,6 +167,7 @@ export function BarraLateralEstoque({
                 abaAtiva === 'ingredientes' ? 'barra-lateral__item--ativo' : ''
               }`.trim()}
               onClick={() => selecionarSecaoEstoque('ingredientes')}
+              title="Estoque (Insumos)"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -154,7 +183,9 @@ export function BarraLateralEstoque({
                 <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
                 <line x1="12" y1="22.08" x2="12" y2="12" />
               </svg>
-              {!recolhida && <span>Estoque (Insumos)</span>}
+              <span className="barra-lateral__item-texto">
+                Estoque (Insumos)
+              </span>
             </button>
           </li>
 
@@ -165,6 +196,7 @@ export function BarraLateralEstoque({
                 abaAtiva === 'produtos' ? 'barra-lateral__item--ativo' : ''
               }`.trim()}
               onClick={() => selecionarSecaoEstoque('produtos')}
+              title="Produtos e Fichas Técnicas"
             >
               <svg
                 viewBox="0 0 24 24"
@@ -181,29 +213,30 @@ export function BarraLateralEstoque({
                 <line x1="16" y1="13" x2="8" y2="13" />
                 <line x1="16" y1="17" x2="8" y2="17" />
               </svg>
-              {!recolhida && <span>Produtos e Fichas Técnicas</span>}
+              <span className="barra-lateral__item-texto">
+                Produtos e Fichas Técnicas
+              </span>
             </button>
           </li>
 
           {restauranteId && (
-            <>
-              <li>
-                <button
-                  type="button"
-                  className={`barra-lateral__item ${
-                    abaAtiva === 'horarios' ? 'barra-lateral__item--ativo' : ''
-                  }`.trim()}
-                  onClick={() =>
-                    navigate(`/restaurantes/${restauranteId}/horarios`)
-                  }
-                >
-                  <Clock size={17} />
-                  {!recolhida && <span>Horários de Funcionamento</span>}
-                </button>
-              </li>
-
-
-            </>
+            <li>
+              <button
+                type="button"
+                className={`barra-lateral__item ${
+                  abaAtiva === 'horarios' ? 'barra-lateral__item--ativo' : ''
+                }`.trim()}
+                onClick={() =>
+                  navigate(`/restaurantes/${restauranteId}/horarios`)
+                }
+                title="Horários de Funcionamento"
+              >
+                <Clock size={17} />
+                <span className="barra-lateral__item-texto">
+                  Horários de Funcionamento
+                </span>
+              </button>
+            </li>
           )}
         </ul>
       </nav>
@@ -214,17 +247,15 @@ export function BarraLateralEstoque({
           <div className="barra-lateral__avatar">
             {usuarioLogado?.inicial || 'U'}
           </div>
-          {!recolhida && (
-            <div className="barra-lateral__usuario-dados">
-              <span
-                className="barra-lateral__usuario-email"
-                title={usuarioLogado?.identificador}
-              >
-                {usuarioLogado?.identificador || 'Usuário'}
-              </span>
-              <span className="barra-lateral__usuario-cargo">Admin</span>
-            </div>
-          )}
+          <div className="barra-lateral__usuario-dados">
+            <span
+              className="barra-lateral__usuario-email"
+              title={usuarioLogado?.identificador}
+            >
+              {usuarioLogado?.identificador || 'Usuário'}
+            </span>
+            <span className="barra-lateral__usuario-cargo">Admin</span>
+          </div>
         </div>
 
         <button
@@ -247,7 +278,7 @@ export function BarraLateralEstoque({
             <polyline points="16 17 21 12 16 7" />
             <line x1="21" y1="12" x2="9" y2="12" />
           </svg>
-          {!recolhida && <span>Sair</span>}
+          <span className="barra-lateral__sair-texto">Sair</span>
         </button>
       </div>
     </aside>

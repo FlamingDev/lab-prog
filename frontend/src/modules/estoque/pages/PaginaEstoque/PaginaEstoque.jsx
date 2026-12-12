@@ -33,7 +33,7 @@ export function PaginaEstoque() {
   const location = useLocation();
   const { restauranteId } = useParams();
 
-  const [sidebarRecolhida, setSidebarRecolhida] = useState(false);
+  const [sidebarRecolhida, setSidebarRecolhida] = useState(true);
   const [abaAtiva, setAbaAtiva] = useState(
     location.state?.aba === 'produtos' ? 'produtos' : 'ingredientes'
   );
@@ -225,6 +225,7 @@ export function PaginaEstoque() {
         abaAtiva={abaAtiva}
         aoMudarAba={setAbaAtiva}
         recolhida={sidebarRecolhida}
+        aoMudarRecolhida={setSidebarRecolhida}
       />
 
       <div className="pagina-estoque__area-principal">
