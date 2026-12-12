@@ -1,0 +1,12 @@
+/* ==========================================================================
+   TIPOGRAFIA BASE DO SISTEMA
+   ========================================================================== */
+
+:root {
+  /* Fonte geral da interface (textos, títulos, tabelas, botões e formulários) */
+  --fonte-principal: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+
+  /* Fonte serifada exclusiva do nome da marca na logo (LogoRestaurante) */
+  --fonte-marca-logo: Georgia, 'Times New Roman', serif;
+}
