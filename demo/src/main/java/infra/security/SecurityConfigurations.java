@@ -38,16 +38,16 @@ public class SecurityConfigurations {
                         .requestMatchers(HttpMethod.POST, "/api/auth/**").permitAll()
                         .requestMatchers("/v3/api-docs/**", "/swagger-ui/**", "/swagger-ui.html").permitAll()
                         .requestMatchers("/uploads/**").permitAll()
-                        // Leitura de produtos e restaurantes são públicos
-                        .requestMatchers(
-                                HttpMethod.GET,
-                                "/api/restaurantes/{restauranteId}"
-                        ).permitAll()
-
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/restaurantes/meus"
                         ).authenticated()
+                        // Leitura de produtos e restaurantes são públicos
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/restaurantes/**"
+                        ).permitAll()
 
                         .requestMatchers(
                                 "/api/restaurantes/{restauranteId}/**"
