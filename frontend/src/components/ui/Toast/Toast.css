@@ -23,12 +23,12 @@
   align-items: center;
   gap: 8px;
   padding: 12px 20px;
-  background-color: #10b981;
-  color: #ffffff;
+  background-color: var(--cor-sucesso);
+  color: var(--cor-branco);
   font-size: 0.88rem;
   font-weight: 600;
   border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(16, 185, 129, 0.35);
+  box-shadow: 0 10px 25px var(--cor-sombra);
   animation: toast-entrada 0.2s ease-out;
 }
 

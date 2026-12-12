@@ -6,10 +6,13 @@ import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import { CabecalhoRestaurantes } from '@/modules/restaurante/components/CabecalhoRestaurantes/CabecalhoRestaurantes';
 import { listarMeusRestaurantes } from '@/modules/restaurante/services/RestauranteService';
 import './PaginaRestaurantes.css';
+import { resolverUrlRecurso } from '@/utils/urlUtils';
 
 function CartaoRestaurante({ restaurante, aoGerenciar, aoEditar }) {
   const [bannerFalhou, setBannerFalhou] = useState(false);
   const [logoFalhou, setLogoFalhou] = useState(false);
+
+  console.log(restaurante)
 
   const inicialNome = (restaurante.nome || 'R').trim().charAt(0).toUpperCase();
   const mostrarBanner = Boolean(restaurante.bannerUrl && !bannerFalhou);
@@ -23,7 +26,7 @@ function CartaoRestaurante({ restaurante, aoGerenciar, aoEditar }) {
       <div className="cartao-restaurante__banner">
         {mostrarBanner ? (
           <img
-            src={restaurante.bannerUrl}
+            src={resolverUrlRecurso(restaurante.bannerUrl)}
             alt={`Banner de ${restaurante.nome}`}
             className="cartao-restaurante__banner-img"
             onError={() => setBannerFalhou(true)}
@@ -59,7 +62,7 @@ function CartaoRestaurante({ restaurante, aoGerenciar, aoEditar }) {
         <div className="cartao-restaurante__logo-wrapper">
           {mostrarLogo ? (
             <img
-              src={restaurante.logoUrl}
+              src={resolverUrlRecurso(restaurante.logoUrl)}
               alt={`Logo de ${restaurante.nome}`}
               className="cartao-restaurante__logo-img"
               onError={() => setLogoFalhou(true)}

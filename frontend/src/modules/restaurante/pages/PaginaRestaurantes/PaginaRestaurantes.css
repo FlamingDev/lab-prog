@@ -1,7 +1,7 @@
 .pagina-restaurantes {
   min-height: 100vh;
   width: 100%;
-  background-color: #f8fafc;
+  background-color: var(--cor-fundo-pagina);
   display: flex;
   flex-direction: column;
 }
@@ -39,9 +39,9 @@
   padding: 12px 16px;
   margin-bottom: 20px;
   border-radius: 8px;
-  background-color: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
+  background-color: var(--cor-erro-fundo);
+  border: 1px solid var(--cor-erro);
+  color: var(--cor-erro);
   font-size: 0.85rem;
 }
 
@@ -53,8 +53,8 @@
 }
 
 .pagina-restaurantes__vazio {
-  background-color: #ffffff;
-  border: 1px dashed #cbd5e1;
+  background-color: var(--cor-branco);
+  border: 1px dashed var(--cor-borda-forte);
   border-radius: 12px;
   padding: 52px 24px;
   text-align: center;
@@ -70,8 +70,8 @@
   width: 60px;
   height: 60px;
   border-radius: 14px;
-  background-color: rgba(235, 152, 10, 0.14);
-  color: var(--cor-destaque);
+  background-color: color-mix(in srgb, var(--cor-logo-restaurante) 16%, transparent);
+  color: var(--cor-logo-restaurante);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -100,8 +100,8 @@
 
 /* Cartão de restaurante */
 .cartao-restaurante {
-  background-color: #ffffff;
-  border: 1px solid #e2e8f0;
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-borda);
   border-radius: 12px;
   overflow: hidden;
   display: flex;
@@ -109,14 +109,14 @@
   text-align: left;
   padding: 0;
   cursor: pointer;
-  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  box-shadow: 0 2px 6px var(--cor-sombra);
   transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
 }
 
 .cartao-restaurante:hover {
   transform: translateY(-3px);
   border-color: var(--cor-destaque);
-  box-shadow: 0 12px 24px rgba(27, 54, 93, 0.1);
+  box-shadow: 0 12px 24px var(--cor-sombra);
 }
 
 .cartao-restaurante:focus-visible {
@@ -128,7 +128,7 @@
   position: relative;
   height: 126px;
   width: 100%;
-  background: linear-gradient(135deg, #1b314b 0%, #2c4a6f 100%);
+  background: linear-gradient(135deg, var(--cor-primaria-escura) 0%, var(--cor-primaria-media) 100%);
   overflow: hidden;
 }
 
@@ -142,7 +142,7 @@
 .cartao-restaurante__banner-placeholder {
   width: 100%;
   height: 100%;
-  background: linear-gradient(135deg, #1b314b 0%, #2c4a6f 65%, #3d5d85 100%);
+  background: linear-gradient(135deg, var(--cor-primaria-escura) 0%, var(--cor-primaria-media) 100%);
 }
 
 .cartao-restaurante__badges {
@@ -163,23 +163,23 @@
 }
 
 .cartao-restaurante__badge--aberto {
-  background-color: rgba(22, 163, 74, 0.92);
-  color: #ffffff;
+  background-color: var(--cor-sucesso);
+  color: var(--cor-branco);
 }
 
 .cartao-restaurante__badge--fechado {
-  background-color: rgba(15, 23, 42, 0.72);
-  color: #e2e8f0;
+  background-color: var(--cor-overlay);
+  color: var(--cor-branco);
 }
 
 .cartao-restaurante__badge--ativo {
-  background-color: rgba(255, 255, 255, 0.92);
+  background-color: var(--cor-branco);
   color: var(--cor-primaria-escura);
 }
 
 .cartao-restaurante__badge--inativo {
-  background-color: rgba(239, 68, 68, 0.9);
-  color: #ffffff;
+  background-color: var(--cor-erro);
+  color: var(--cor-branco);
 }
 
 .cartao-restaurante__corpo {
@@ -198,9 +198,9 @@
   width: 56px;
   height: 56px;
   border-radius: 12px;
-  background-color: #ffffff;
-  border: 3px solid #ffffff;
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+  background-color: var(--cor-branco);
+  border: 3px solid var(--cor-branco);
+  box-shadow: 0 4px 12px var(--cor-sombra);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -220,8 +220,8 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: #1b314b;
-  color: var(--cor-destaque);
+  background-color: var(--cor-primaria-escura);
+  color: var(--cor-logo-restaurante);
   font-size: 1.25rem;
   font-weight: 700;
 }
@@ -237,7 +237,7 @@
 .cartao-restaurante__rodape {
   margin-top: auto;
   padding-top: 12px;
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px solid var(--cor-borda);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -276,9 +276,9 @@
   gap: 6px;
   padding: 6px 11px;
   border-radius: 6px;
-  border: 1px solid #e2e8f0;
-  background-color: #f8fafc;
-  color: #475569;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo-pagina);
+  color: var(--cor-texto-principal);
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
@@ -286,7 +286,7 @@
 }
 
 .cartao-restaurante__btn-editar:hover {
-  background-color: #eef2f7;
-  border-color: #cbd5e1;
+  background-color: var(--cor-fundo-hover);
+  border-color: var(--cor-borda-forte);
   color: var(--cor-primaria-escura);
 }

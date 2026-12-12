@@ -15,20 +15,20 @@
   width: 100%;
   padding: 11px 14px;
   font-size: 0.85rem;
-  color: #1e293b;
-  background-color: var(--cor-fundo-input);
-  border: 1px solid var(--cor-borda-input);
+  color: var(--cor-texto-principal);
+  background-color: var(--cor-fundo-pagina);
+  border: 1px solid var(--cor-borda);
   border-radius: 6px;
   outline: none;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
 }
 
 .ui-input-control::placeholder {
-  color: #7c8ba1;
+  color: var(--cor-texto-secundario);
 }
 
 .ui-input-control:focus {
-  background-color: #ffffff;
+  background-color: var(--cor-branco);
   border-color: var(--cor-destaque);
-  box-shadow: 0 0 0 3px rgba(235, 152, 10, 0.15);
+  box-shadow: 0 0 0 3px var(--cor-destaque-suave);
 }

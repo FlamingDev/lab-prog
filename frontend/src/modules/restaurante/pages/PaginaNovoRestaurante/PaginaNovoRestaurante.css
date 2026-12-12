@@ -1,7 +1,7 @@
 .pagina-novo-restaurante {
   min-height: 100vh;
   width: 100%;
-  background-color: #f8fafc;
+  background-color: var(--cor-fundo-pagina);
   display: flex;
   flex-direction: column;
 }

@@ -1,7 +1,7 @@
 .cabecalho-restaurantes {
-  background-color: #1b314b;
-  color: #e2e8f0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background-color: var(--cor-primaria-escura);
+  color: var(--cor-texto-sobre-escuro);
+  border-bottom: 1px solid var(--cor-divisor-sobre-escuro);
   position: sticky;
   top: 0;
   z-index: 20;
@@ -33,8 +33,8 @@
   width: 36px;
   height: 36px;
   border-radius: 8px;
-  background-color: rgba(235, 152, 10, 0.16);
-  color: var(--cor-destaque);
+  background-color: color-mix(in srgb, var(--cor-logo-restaurante) 18%, transparent);
+  color: var(--cor-logo-restaurante);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -49,13 +49,13 @@
 .cabecalho-restaurantes__marca-nome {
   font-size: 0.95rem;
   font-weight: 700;
-  color: #ffffff;
+  color: var(--cor-branco);
   line-height: 1.2;
 }
 
 .cabecalho-restaurantes__marca-sub {
   font-size: 0.72rem;
-  color: #94a3b8;
+  color: var(--cor-texto-sobre-escuro);
 }
 
 .cabecalho-restaurantes__acoes {
@@ -74,8 +74,8 @@
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  background-color: var(--cor-destaque);
-  color: #ffffff;
+  background-color: var(--cor-logo-usuario);
+  color: var(--cor-branco);
   font-weight: 700;
   font-size: 0.85rem;
   display: flex;
@@ -94,7 +94,7 @@
 .cabecalho-restaurantes__usuario-email {
   font-size: 0.8rem;
   font-weight: 600;
-  color: #ffffff;
+  color: var(--cor-branco);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -102,16 +102,16 @@
 
 .cabecalho-restaurantes__usuario-cargo {
   font-size: 0.7rem;
-  color: #94a3b8;
+  color: var(--cor-texto-sobre-escuro);
 }
 
 .cabecalho-restaurantes__sair {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #e2e8f0;
+  background: var(--cor-divisor-sobre-escuro);
+  border: 1px solid var(--cor-divisor-sobre-escuro);
+  color: var(--cor-texto-sobre-escuro);
   font-size: 0.82rem;
   font-weight: 500;
   padding: 7px 12px;
@@ -121,8 +121,8 @@
 }
 
 .cabecalho-restaurantes__sair:hover {
-  background-color: rgba(255, 255, 255, 0.14);
-  color: #ffffff;
+  background-color: var(--cor-primaria-media);
+  color: var(--cor-branco);
 }
 
 @media (max-width: 600px) {

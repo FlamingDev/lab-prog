@@ -7,10 +7,10 @@
   padding: 24px;
   background: linear-gradient(
     135deg,
-    #1e3550 0%,
-    #284260 48%,
-    #52647c 74%,
-    #f6e0c6 100%
+    var(--cor-primaria-escura) 0%,
+    var(--cor-primaria-media) 48%,
+    var(--cor-texto-secundario) 74%,
+    color-mix(in srgb, var(--cor-destaque) 22%, var(--cor-branco)) 100%
   );
 }
 

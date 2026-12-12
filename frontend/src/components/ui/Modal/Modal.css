@@ -1,7 +1,7 @@
 .ui-modal-overlay {
   position: fixed;
   inset: 0;
-  background-color: rgba(15, 23, 42, 0.52);
+  background-color: var(--cor-overlay);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -10,9 +10,9 @@
 }
 
 .ui-modal {
-  background-color: #ffffff;
+  background-color: var(--cor-branco);
   border-radius: 10px;
-  box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+  box-shadow: 0 24px 48px var(--cor-sombra);
   width: 100%;
   max-width: 540px;
   max-height: 90vh;
@@ -42,7 +42,7 @@
 .ui-modal__fechar {
   background: transparent;
   border: none;
-  color: #64748b;
+  color: var(--cor-texto-secundario);
   font-size: 1.35rem;
   line-height: 1;
   cursor: pointer;
@@ -52,7 +52,7 @@
 
 .ui-modal__fechar:hover {
   color: var(--cor-primaria-escura);
-  background-color: #f1f5f9;
+  background-color: var(--cor-fundo-hover);
 }
 
 .ui-modal__corpo {

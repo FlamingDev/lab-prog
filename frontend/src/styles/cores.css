@@ -1,9 +1,11 @@
 :root {
-  /* 1. Marca e Ações Principais */
-  --cor-primaria-escura: #1b365d;                  /* Títulos, labels, cabeçalho, barra lateral e ícones principais */
-  --cor-primaria-media: #2c4a6f;                   /* Item ativo na barra lateral e degradês de banner/login */
-  --cor-destaque: #eb980a;                         /* Botões primários, avatar, borda de foco e destaques */
-  --cor-destaque-hover: #d48806;                   /* Hover do botão primário, links ativos e ícone de aviso */
+  /* 1. Marca, Logos e Ações Principais */
+--cor-primaria-escura: #2a2f4a;   /* Títulos, labels, cabeçalho, barra lateral e ícones principais */
+  --cor-primaria-media: #434c78;    /* Item ativo na barra lateral e degradês de banner/login */
+  --cor-logo-restaurante: #949fd6;  /* Ícone do logo no topo da barra lateral */         /* Logo do restaurante (ícone de garfo e faca / talheres) */
+  --cor-logo-usuario: #475569;                     /* Avatar / perfil do usuário (neutro ardósia sobre o roxo) */
+  --cor-destaque: #F59E0B;                         /* Botões primários, borda de foco e destaques de ação */
+  --cor-destaque-hover: #D97706;                   /* Hover do botão primário, links ativos e ícone de aviso */
   --cor-destaque-suave: rgba(235, 152, 10, 0.14);  /* Fundo suave de ícones, anel de foco, upload hover e avisos */
 
   /* 2. Superfícies, Fundos e Bordas */

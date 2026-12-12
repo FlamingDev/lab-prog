@@ -29,11 +29,11 @@
 .ui-button--secundario {
   background-color: var(--cor-branco);
   color: var(--cor-primaria-escura);
-  border-color: #cbd5e1;
+  border-color: var(--cor-borda-forte);
 }
 
 .ui-button--secundario:hover:not(:disabled) {
-  background-color: #f8fafc;
+  background-color: var(--cor-fundo-pagina);
 }
 
 .ui-button:active:not(:disabled) {
