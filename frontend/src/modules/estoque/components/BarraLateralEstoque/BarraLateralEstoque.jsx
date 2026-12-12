@@ -6,6 +6,7 @@ import './BarraLateralEstoque.css';
 export function BarraLateralEstoque({
   restauranteId,
   nomeRestaurante,
+  logoRestaurante,
   abaAtiva,
   aoMudarAba,
   recolhida = false,
@@ -39,26 +40,37 @@ export function BarraLateralEstoque({
     >
       {/* Topo: Marca / Restaurante */}
       <div className="barra-lateral__topo">
-        <div className="barra-lateral__logo" aria-hidden="true">
-          <svg
-            viewBox="0 0 24 24"
-            width="20"
-            height="20"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          >
-            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-            <path d="M7 2v20" />
-            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
-          </svg>
-        </div>
+        {
+          logoRestaurante ? (
+            <img
+              src={logoRestaurante}
+              alt="Logo Restaurante"
+              width="40"
+              height="40"
+            />
+          ) : (
+            <div className="barra-lateral__logo" aria-hidden="true">
+              <svg
+                viewBox="0 0 24 24"
+                width="20"
+                height="20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+                <path d="M7 2v20" />
+                <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+              </svg>
+            </div>
+          )
+        }
         {!recolhida && (
           <div className="barra-lateral__marca-textos">
             <span className="barra-lateral__marca-nome">
-              {nomeRestaurante || 'Hardees'}
+              {nomeRestaurante}
             </span>
             <span className="barra-lateral__marca-sub">Sistema de Gestão</span>
           </div>

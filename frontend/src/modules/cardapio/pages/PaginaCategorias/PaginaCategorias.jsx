@@ -17,6 +17,8 @@ import {
 } from '@/modules/restaurante/services/RestauranteService';
 import '@/modules/estoque/pages/PaginaEstoque/PaginaEstoque.css';
 
+import { resolverUrlRecurso } from '@/utils/urlUtils';
+
 export function PaginaCategorias() {
   const { token } = useAuth();
   const { restauranteId } = useParams();
@@ -120,6 +122,7 @@ export function PaginaCategorias() {
       <BarraLateralEstoque
         restauranteId={restaurante?.id || restauranteId}
         nomeRestaurante={restaurante?.nome}
+        logoRestaurante={resolverUrlRecurso(restaurante?.logoUrl)}
         abaAtiva="categorias"
         recolhida={sidebarRecolhida}
       />

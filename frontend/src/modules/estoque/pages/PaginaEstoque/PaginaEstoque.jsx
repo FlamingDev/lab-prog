@@ -26,6 +26,8 @@ import {
 } from '@/modules/restaurante/services/RestauranteService';
 import './PaginaEstoque.css';
 
+import { resolverUrlRecurso } from '@/utils/urlUtils';
+
 export function PaginaEstoque() {
   const { token } = useAuth();
   const location = useLocation();
@@ -219,6 +221,7 @@ export function PaginaEstoque() {
       <BarraLateralEstoque
         restauranteId={restaurante?.id || restauranteId}
         nomeRestaurante={restaurante?.nome}
+        logoRestaurante={resolverUrlRecurso(restaurante?.logoUrl)}
         abaAtiva={abaAtiva}
         aoMudarAba={setAbaAtiva}
         recolhida={sidebarRecolhida}

@@ -11,6 +11,8 @@ import {
 import '@/modules/estoque/pages/PaginaEstoque/PaginaEstoque.css';
 import './PaginaHorariosFuncionamento.css';
 
+import { resolverUrlRecurso } from '@/utils/urlUtils';
+
 const DIAS_DA_SEMANA = [
   { codigo: 'MONDAY', nome: 'Segunda-feira' },
   { codigo: 'TUESDAY', nome: 'Terça-feira' },
@@ -253,6 +255,7 @@ export function PaginaHorariosFuncionamento() {
       <BarraLateralEstoque
         restauranteId={restaurante?.id || restauranteId}
         nomeRestaurante={restaurante?.nome}
+        logoRestaurante={resolverUrlRecurso(restaurante?.logoUrl)}
         abaAtiva="horarios"
         recolhida={sidebarRecolhida}
       />

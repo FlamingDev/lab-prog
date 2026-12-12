@@ -2,7 +2,7 @@
   /* 1. Marca, Logos e Ações Principais */
 --cor-primaria-escura: #2a2f4a;   /* Títulos, labels, cabeçalho, barra lateral e ícones principais */
   --cor-primaria-media: #434c78;    /* Item ativo na barra lateral e degradês de banner/login */
-  --cor-logo-restaurante: #949fd6;  /* Ícone do logo no topo da barra lateral */         /* Logo do restaurante (ícone de garfo e faca / talheres) */
+  --cor-logo-restaurante: #ffffff;  /* Ícone do logo no topo da barra lateral */         /* Logo do restaurante (ícone de garfo e faca / talheres) */
   --cor-logo-usuario: #475569;                     /* Avatar / perfil do usuário (neutro ardósia sobre o roxo) */
   --cor-destaque: #F59E0B;                         /* Botões primários, borda de foco e destaques de ação */
   --cor-destaque-hover: #D97706;                   /* Hover do botão primário, links ativos e ícone de aviso */
