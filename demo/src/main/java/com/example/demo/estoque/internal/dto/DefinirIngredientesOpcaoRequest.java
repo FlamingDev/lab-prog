@@ -1,6 +1,6 @@
 package com.example.demo.estoque.internal.dto;
 
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest.ItemIngredienteRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest.ItemIngredienteRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotEmpty;
 

@@ -172,6 +172,9 @@ export function PaginaEstoque() {
   async function salvarProduto(dadosFormulario) {
     if (!restaurante) return;
 
+    const cadastrouNovosInsumos =
+      (dadosFormulario.novosIngredientes?.length || 0) > 0;
+
     if (!produtoEmEdicao) {
       const novoProduto = await criarProduto(
         restaurante.id,
@@ -179,8 +182,33 @@ export function PaginaEstoque() {
         token
       );
       setProdutos((atual) => [...atual, novoProduto]);
+
+      if (cadastrouNovosInsumos) {
+        const listaIngredientesAtualizada = await listarIngredientes(
+          restaurante.id,
+          token
+        );
+        setIngredientes(listaIngredientesAtualizada);
+      }
+
       setMensagemToast('Produto criado com sucesso');
     } else {
+      const novosVinculosCriados = [];
+
+      if (cadastrouNovosInsumos) {
+        for (const novo of dadosFormulario.novosIngredientes) {
+          const insumoCriado = await criarIngrediente(
+            restaurante.id,
+            novo.dadosIngrediente,
+            token
+          );
+          novosVinculosCriados.push({
+            ingredienteId: insumoCriado.id,
+            quantidade: novo.quantidadeFicha,
+          });
+        }
+      }
+
       if (dadosFormulario.nome !== produtoEmEdicao.nome) {
         await atualizarNomeProduto(
           restaurante.id,
@@ -190,12 +218,25 @@ export function PaginaEstoque() {
         );
       }
 
+      const fichaCompleta = [
+        ...(dadosFormulario.ingredientesExistentes || []),
+        ...novosVinculosCriados,
+      ];
+
       const produtoAtualizado = await atualizarFichaTecnicaProduto(
         restaurante.id,
         produtoEmEdicao.id,
-        dadosFormulario.ingredientes,
+        fichaCompleta,
         token
       );
+
+      if (cadastrouNovosInsumos) {
+        const listaIngredientesAtualizada = await listarIngredientes(
+          restaurante.id,
+          token
+        );
+        setIngredientes(listaIngredientesAtualizada);
+      }
 
       setProdutos((atual) =>
         atual.map((item) =>

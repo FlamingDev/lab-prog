@@ -51,12 +51,12 @@
   cursor: not-allowed;
 }
 
-/* Seção de Ficha Técnica dentro do modal de produto */
+/* Seção única de Composição / Ingredientes */
 .form-modal__secao-ficha {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding-top: 6px;
+  padding-top: 10px;
   border-top: 1px solid var(--cor-borda);
 }
 
@@ -64,6 +64,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.form-modal__secao-acoes {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
 }
 
 .form-modal__btn-adicionar-linha {
@@ -73,17 +81,285 @@
   font-size: 0.78rem;
   font-weight: 600;
   cursor: pointer;
+  white-space: nowrap;
 }
 
-.form-modal__btn-adicionar-linha:hover {
+.form-modal__btn-adicionar-linha:hover:not(:disabled) {
+  text-decoration: underline;
+}
+
+.form-modal__btn-criar-discreto {
+  background: transparent;
+  border: none;
+  color: var(--cor-texto-secundario);
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.form-modal__btn-criar-discreto:hover {
+  color: var(--cor-primaria-escura);
   text-decoration: underline;
 }
 
 .form-modal__linha-ficha {
   display: grid;
-  grid-template-columns: 1fr 130px 34px;
+  grid-template-columns: minmax(0, 1fr) 124px 34px;
   gap: 10px;
   align-items: end;
+}
+
+/* Seletor com busca de insumo (Combobox) */
+.seletor-insumo {
+  position: relative;
+  width: 100%;
+}
+
+.seletor-insumo__gatilho {
+  width: 100%;
+  min-height: 38px;
+  padding: 8px 11px;
+  font-size: 0.84rem;
+  color: var(--cor-texto-principal);
+  background-color: var(--cor-fundo-pagina);
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.seletor-insumo__gatilho--aberto,
+.seletor-insumo__gatilho:focus {
+  background-color: var(--cor-branco);
+  border-color: var(--cor-primaria-escura);
+  outline: none;
+}
+
+.seletor-insumo__gatilho-conteudo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.seletor-insumo__gatilho-texto {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seletor-insumo__placeholder {
+  color: var(--cor-texto-secundario);
+}
+
+.seletor-insumo__acoes-direita {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  color: var(--cor-texto-secundario);
+}
+
+.seletor-insumo__badge-novo {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background-color: var(--cor-destaque-suave);
+  color: var(--cor-destaque-hover);
+  flex-shrink: 0;
+}
+
+.seletor-insumo__btn-editar-novo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 4px;
+  border-radius: 4px;
+  color: var(--cor-texto-secundario);
+  transition: color 0.15s ease, background-color 0.15s ease;
+}
+
+.seletor-insumo__btn-editar-novo:hover {
+  color: var(--cor-primaria-escura);
+  background-color: var(--cor-fundo-hover);
+}
+
+.seletor-insumo__menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  background-color: var(--cor-branco);
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: 8px;
+  box-shadow: 0 10px 24px var(--cor-sombra);
+  overflow: hidden;
+}
+
+.seletor-insumo__busca-box {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--cor-borda);
+  color: var(--cor-texto-secundario);
+}
+
+.seletor-insumo__busca-input {
+  border: none;
+  outline: none;
+  width: 100%;
+  font-size: 0.82rem;
+  color: var(--cor-texto-principal);
+  background: transparent;
+}
+
+.seletor-insumo__lista {
+  max-height: 136px;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.seletor-insumo__opcao {
+  width: 100%;
+  padding: 8px 11px;
+  border: none;
+  background: transparent;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.81rem;
+  color: var(--cor-texto-principal);
+  cursor: pointer;
+  text-align: left;
+}
+
+.seletor-insumo__opcao:hover {
+  background-color: var(--cor-fundo-hover);
+}
+
+.seletor-insumo__opcao--selecionada {
+  background-color: var(--cor-fundo-pagina);
+  font-weight: 600;
+  color: var(--cor-primaria-escura);
+}
+
+.seletor-insumo__opcao-meta {
+  font-size: 0.74rem;
+  color: var(--cor-texto-secundario);
+  white-space: nowrap;
+}
+
+.seletor-insumo__vazio {
+  padding: 10px 12px;
+  font-size: 0.78rem;
+  color: var(--cor-texto-secundario);
+}
+
+.seletor-insumo__criar-rodape {
+  width: 100%;
+  padding: 9px 11px;
+  border: none;
+  border-top: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo-pagina);
+  color: var(--cor-destaque-hover);
+  font-size: 0.79rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  text-align: left;
+}
+
+.seletor-insumo__criar-rodape:hover {
+  background-color: var(--cor-destaque-suave);
+}
+
+/* Sub-formulário inline compacto para criar novo insumo sob demanda */
+.form-modal__box-novo-insumo {
+  padding: 12px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda-forte);
+  background-color: var(--cor-fundo-pagina);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.form-modal__box-novo-insumo .form-modal__input,
+.form-modal__box-novo-insumo .form-modal__select {
+  background-color: var(--cor-branco);
+  padding: 8px 10px;
+  font-size: 0.82rem;
+}
+
+.form-modal__box-novo-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.form-modal__box-novo-titulo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+}
+
+.form-modal__box-novo-grade {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 8px 10px;
+}
+
+.form-modal__box-novo-acoes {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.form-modal__btn-mini-cancelar {
+  padding: 6px 11px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda-forte);
+  background-color: var(--cor-branco);
+  color: var(--cor-texto-secundario);
+  cursor: pointer;
+}
+
+.form-modal__btn-mini-cancelar:hover {
+  color: var(--cor-texto-principal);
+  background-color: var(--cor-fundo-hover);
+}
+
+.form-modal__btn-mini-confirmar {
+  padding: 6px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border-radius: 6px;
+  border: none;
+  background-color: var(--cor-primaria-escura);
+  color: var(--cor-branco);
+  cursor: pointer;
+}
+
+.form-modal__btn-mini-confirmar:hover {
+  background-color: var(--cor-primaria-media);
 }
 
 .form-modal__btn-remover-linha {
@@ -146,8 +422,9 @@
   margin-top: 8px;
 }
 
-@media (max-width: 520px) {
-  .form-modal__grade {
-    grid-template-columns: 1fr;
+@media (max-width: 560px) {
+  .form-modal__grade,
+  .form-modal__box-novo-grade {
+    grid-template-columns: 1fr 1fr;
   }
 }

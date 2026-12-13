@@ -42,9 +42,22 @@ export async function criarProduto(restauranteId, dados, token) {
     },
     body: JSON.stringify({
       nome: dados.nome,
-      ingredientes: dados.ingredientes.map((item) => ({
-        ingredienteId: item.ingredienteId,
-        quantidade: Number(item.quantidade),
+      ingredientesExistentes: (dados.ingredientesExistentes || []).map(
+        (item) => ({
+          ingredienteId: item.ingredienteId,
+          quantidade: Number(item.quantidade),
+        })
+      ),
+      novosIngredientes: (dados.novosIngredientes || []).map((novo) => ({
+        dadosIngrediente: {
+          nome: novo.dadosIngrediente.nome,
+          unidade: novo.dadosIngrediente.unidade,
+          custoUnidade: Number(novo.dadosIngrediente.custoUnidade),
+          quantidadeInicial: Number(
+            novo.dadosIngrediente.quantidadeInicial ?? 0
+          ),
+        },
+        quantidadeFicha: Number(novo.quantidadeFicha),
       })),
     }),
   });

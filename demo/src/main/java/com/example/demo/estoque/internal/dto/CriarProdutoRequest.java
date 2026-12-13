@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
-public record CriarProdutoRequest(
+/*public record CriarProdutoRequest(
 
         @NotBlank(message = "O nome do produto é obrigatório")
         @Size(max = 120, message = "O nome deve ter no máximo 120 caracteres")
@@ -35,4 +35,4 @@ public record CriarProdutoRequest(
     public ProdutoEntity toEntity(UUID restauranteId) {
         return new ProdutoEntity(restauranteId, this.nome);
     }
-}
+}*/

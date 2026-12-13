@@ -2,8 +2,9 @@ package com.example.demo.estoque.internal.service;
 
 import com.example.demo.estoque.internal.dto.AtualizarIngredientesProdutoRequest;
 import com.example.demo.estoque.internal.dto.AtualizarProdutoRequest;
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest;
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest.ItemIngredienteRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest.ItemIngredienteRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest.NovoIngredienteFichaRequest;
 import com.example.demo.estoque.internal.entity.IngredienteEntity;
 import com.example.demo.estoque.internal.entity.ProdutoEntity;
 import com.example.demo.estoque.internal.entity.ProdutoIngredienteEntity;
@@ -13,15 +14,13 @@ import com.example.demo.estoque.internal.exception.ProdutoNaoEncontradoException
 import com.example.demo.estoque.internal.repository.ProdutoRepository;
 import com.example.demo.restaurant.RestaurantApi;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.UUID;
+import java.util.*;
 
 @Service
 @RequiredArgsConstructor
@@ -32,19 +31,28 @@ public class ProdutoService {
     private final RestaurantApi restaurantApi;
 
     @Transactional
-    public ProdutoEntity criarProduto(UUID restauranteId, CriarProdutoRequest request) {
+    public ProdutoEntity criarProduto(UUID restauranteId, @Valid CriarProdutoComFichaTecnicaRequest request) {
         validarRestauranteExistente(restauranteId);
         validarCriarProdutoRequest(request, restauranteId);
 
         ProdutoEntity novoProduto = request.toEntity(restauranteId);
+
+        List<ItemIngredienteRequest> novosIngredientes =
+                cadastrarNovosIngredientes(request.novosIngredientes(), restauranteId);
+
+        List<ItemIngredienteRequest> fichaTecnica = new ArrayList<>(request.ingredientesExistentes());
+        fichaTecnica.addAll(novosIngredientes);
+
         List<ProdutoIngredienteEntity> ingredientesDoProduto = montarIngredientesDoProduto(
                 novoProduto,
-                request.ingredientes()
+                fichaTecnica
         );
         novoProduto.atualizarIngredientes(ingredientesDoProduto);
 
         return produtoRepository.save(novoProduto);
     }
+
+
 
     @Transactional(readOnly = true)
     public ProdutoEntity buscarPorId(UUID restauranteId, UUID produtoId) {
@@ -125,11 +133,24 @@ public class ProdutoService {
    // }
 
     // ------------------------------ MÉTODOS PRIVADOS/AUXILIARES -----------------------------------
-
+    private List<ItemIngredienteRequest> cadastrarNovosIngredientes(
+            @Valid List<NovoIngredienteFichaRequest> novoIngredientes,
+            UUID restauranteId
+    ) {
+        return novoIngredientes
+                .stream()
+                .map(ingrediente -> {
+                    var entity = ingredienteService.criarIngrediente(restauranteId, ingrediente.dadosIngrediente());
+                    return ItemIngredienteRequest.from(entity, ingrediente.quantidadeFicha());
+                })
+                .toList();
+    }
     private List<ProdutoIngredienteEntity> montarIngredientesDoProduto(
             ProdutoEntity produto,
             List<ItemIngredienteRequest> itensRequest
     ) {
+
+
         validarListaDeIngredientesNaoVazia(itensRequest);
         validarListaNaoTemIngredientesRepetidos(itensRequest);
 
@@ -154,7 +175,7 @@ public class ProdutoService {
             }
         }
     }
-    private void validarCriarProdutoRequest(CriarProdutoRequest request, UUID restauranteId) {
+    private void validarCriarProdutoRequest(CriarProdutoComFichaTecnicaRequest request, UUID restauranteId) {
         if (request == null) {
             throw new IllegalArgumentException("Os dados do produto são obrigatórios.");
         }

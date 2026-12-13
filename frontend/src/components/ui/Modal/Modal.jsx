@@ -1,15 +1,26 @@
 import './Modal.css';
 
-export function Modal({ aberto, titulo, subtitulo, aoFechar, children }) {
+export function Modal({
+  aberto,
+  titulo,
+  subtitulo,
+  tamanho = 'padrao',
+  fecharAoClicarFora = false,
+  aoFechar,
+  children,
+}) {
   if (!aberto) {
     return null;
   }
 
   function aoClicarNoFundo(evento) {
-    if (evento.target === evento.currentTarget) {
+    if (fecharAoClicarFora && evento.target === evento.currentTarget) {
       aoFechar();
     }
   }
+
+  const classeModal =
+    tamanho === 'largo' ? 'ui-modal ui-modal--largo' : 'ui-modal';
 
   return (
     <div
@@ -18,7 +29,7 @@ export function Modal({ aberto, titulo, subtitulo, aoFechar, children }) {
       role="dialog"
       aria-modal="true"
     >
-      <div className="ui-modal">
+      <div className={classeModal}>
         <header className="ui-modal__cabecalho">
           <div>
             <h2 className="ui-modal__titulo">{titulo}</h2>

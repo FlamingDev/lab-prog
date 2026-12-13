@@ -1,9 +1,6 @@
 package com.example.demo.estoque.internal.controller;
 
-import com.example.demo.estoque.internal.dto.AtualizarIngredientesProdutoRequest;
-import com.example.demo.estoque.internal.dto.AtualizarProdutoRequest;
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest;
-import com.example.demo.estoque.internal.dto.ProdutoResponseDto;
+import com.example.demo.estoque.internal.dto.*;
 import com.example.demo.estoque.internal.entity.ProdutoEntity;
 import com.example.demo.estoque.internal.service.ProdutoService;
 import jakarta.validation.Valid;
@@ -32,7 +29,7 @@ public class ProdutoController {
     @PostMapping
     public ResponseEntity<ProdutoResponseDto> criarProduto(
             @PathVariable UUID restauranteId,
-            @RequestBody @Valid CriarProdutoRequest request
+            @RequestBody @Valid CriarProdutoComFichaTecnicaRequest request
     ) {
         ProdutoEntity salvo = produtoService.criarProduto(restauranteId, request);
         return ResponseEntity.status(HttpStatus.CREATED)

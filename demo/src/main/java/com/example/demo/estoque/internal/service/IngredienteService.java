@@ -2,7 +2,7 @@ package com.example.demo.estoque.internal.service;
 
 import com.example.demo.estoque.internal.dto.AtualizarIngredienteRequest;
 import com.example.demo.estoque.internal.dto.CriarIngredienteRequest;
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest.ItemIngredienteRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest.ItemIngredienteRequest;
 import com.example.demo.estoque.internal.entity.IngredienteEntity;
 import com.example.demo.estoque.internal.entity.OpcaoIngredienteEntity;
 import com.example.demo.estoque.internal.entity.ProdutoEntity;

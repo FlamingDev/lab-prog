@@ -2,8 +2,8 @@ package com.example.demo.estoque.internal.service;
 
 import com.example.demo.common.UnidadeMedida;
 import com.example.demo.estoque.internal.dto.AtualizarIngredientesProdutoRequest;
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest;
-import com.example.demo.estoque.internal.dto.CriarProdutoRequest.ItemIngredienteRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest;
+import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest.ItemIngredienteRequest;
 import com.example.demo.estoque.internal.entity.IngredienteEntity;
 import com.example.demo.estoque.internal.entity.ProdutoEntity;
 import com.example.demo.estoque.internal.exception.EstoqueException;
@@ -56,12 +56,13 @@ class ProdutoServiceTest {
         IngredienteEntity pao = criarIngrediente(ingPaoId, restauranteId, "Pão Brioche", UnidadeMedida.UN, "1.5000");
         IngredienteEntity carne = criarIngrediente(ingCarneId, restauranteId, "Blend Bovino", UnidadeMedida.G, "0.0450");
 
-        var request = new CriarProdutoRequest(
+        var request = new CriarProdutoComFichaTecnicaRequest(
                 "X-Burger Clássico",
                 List.of(
                         new ItemIngredienteRequest(ingPaoId, new BigDecimal("1.000")),
                         new ItemIngredienteRequest(ingCarneId, new BigDecimal("180.000"))
-                )
+                ),
+                null
         );
 
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
@@ -92,9 +93,10 @@ class ProdutoServiceTest {
     @DisplayName("Deve lançar ProdutoJaCadastradoException ao criar produto com nome já existente no restaurante")
     void deveLancarExcecaoQuandoNomeProdutoJaExistir() {
         UUID restauranteId = UUID.randomUUID();
-        var request = new CriarProdutoRequest(
+        var request = new CriarProdutoComFichaTecnicaRequest(
                 "X-Burger Clássico",
-                List.of(new ItemIngredienteRequest(UUID.randomUUID(), new BigDecimal("1.000")))
+                List.of(new ItemIngredienteRequest(UUID.randomUUID(), new BigDecimal("1.000"))),
+                null
         );
 
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
@@ -114,12 +116,13 @@ class ProdutoServiceTest {
         UUID restauranteId = UUID.randomUUID();
         UUID ingRepetidoId = UUID.randomUUID();
 
-        var request = new CriarProdutoRequest(
+        var request = new CriarProdutoComFichaTecnicaRequest(
                 "X-Burger Duplo",
                 List.of(
                         new ItemIngredienteRequest(ingRepetidoId, new BigDecimal("1.000")),
                         new ItemIngredienteRequest(ingRepetidoId, new BigDecimal("2.000"))
-                )
+                ),
+                null
         );
 
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
