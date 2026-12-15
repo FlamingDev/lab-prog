@@ -6,13 +6,21 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
 @Entity
-@Table(name = "cardapio")
+@Table(
+        name = "cardapio",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_cardapio_restaurante_nome", columnNames = {"restaurante_id", "nome"})
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -42,6 +50,9 @@ public class CardapioEntity {
     @OneToMany(mappedBy = "cardapio", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("prioridadeExibicao DESC")
     private List<CardapioCategoriaEntity> categorias = new ArrayList<>();
+
+    @OneToMany(mappedBy = "cardapio", cascade = CascadeType.ALL, orphanRemoval = true)
+    private List<HorarioCardapioEntity> horariosFuncionamento = new ArrayList<>();
 
     public CardapioEntity(UUID restauranteId, String nome, String descricao, String bannerUri, Boolean ativo) {
         this.restauranteId = restauranteId;
@@ -73,6 +84,13 @@ public class CardapioEntity {
 
     public void removerCategoria(CardapioCategoriaEntity cardapioCategoria) {
         this.categorias.remove(cardapioCategoria);
+    }
+
+    public void atualizarHorarios(List<HorarioCardapioEntity> novosHorarios) {
+        this.horariosFuncionamento.clear();
+        if (novosHorarios != null) {
+            this.horariosFuncionamento.addAll(novosHorarios);
+        }
     }
 
     public void ativar() {

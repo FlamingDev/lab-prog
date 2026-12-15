@@ -1,5 +1,13 @@
-import { createContext, useContext, useMemo, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react';
 import { jwtDecode } from 'jwt-decode';
+import { registrarManipuladorAcessoNegado } from '@/utils/httpClient';
 
 const CHAVE_TOKEN_STORAGE = 'token';
 
@@ -36,24 +44,37 @@ function extrairUsuarioDoToken(token) {
 }
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => localStorage.getItem(CHAVE_TOKEN_STORAGE));
+  const [token, setToken] = useState(() =>
+    localStorage.getItem(CHAVE_TOKEN_STORAGE)
+  );
 
   const usuarioLogado = useMemo(() => extrairUsuarioDoToken(token), [token]);
   const estaAutenticado = Boolean(usuarioLogado);
 
-  function salvarSessao(novoToken) {
+  const salvarSessao = useCallback((novoToken) => {
     localStorage.setItem(CHAVE_TOKEN_STORAGE, novoToken);
     setToken(novoToken);
-  }
+  }, []);
 
-  function encerrarSessao() {
+  const encerrarSessao = useCallback(() => {
     localStorage.removeItem(CHAVE_TOKEN_STORAGE);
     setToken(null);
-  }
+  }, []);
+
+  useEffect(() => {
+    registrarManipuladorAcessoNegado(encerrarSessao);
+    return () => registrarManipuladorAcessoNegado(null);
+  }, [encerrarSessao]);
 
   return (
     <AuthContext.Provider
-      value={{ token, usuarioLogado, estaAutenticado, salvarSessao, encerrarSessao }}
+      value={{
+        token,
+        usuarioLogado,
+        estaAutenticado,
+        salvarSessao,
+        encerrarSessao,
+      }}
     >
       {children}
     </AuthContext.Provider>

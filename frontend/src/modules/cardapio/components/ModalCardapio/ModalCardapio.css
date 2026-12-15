@@ -1,0 +1,66 @@
+.modal-cardapio__disponibilidade {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--cor-borda);
+}
+
+.modal-cardapio__disp-titulo {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+}
+
+.modal-cardapio__disp-opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.modal-cardapio__disp-opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.modal-cardapio__disp-radio {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  border-radius: 50%;
+  border: 2px solid var(--cor-borda-forte);
+  background-color: var(--cor-branco);
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease;
+}
+
+.modal-cardapio__disp-radio:checked {
+  border: 5px solid var(--cor-destaque);
+}
+
+.modal-cardapio__disp-radio:focus-visible {
+  outline: 2px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.modal-cardapio__disp-textos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.modal-cardapio__disp-rotulo {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--cor-texto-principal);
+}
+
+.modal-cardapio__disp-dica {
+  font-size: 0.77rem;
+  color: var(--cor-texto-secundario);
+  line-height: 1.35;
+}

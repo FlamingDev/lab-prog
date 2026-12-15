@@ -15,15 +15,15 @@ public class EnderecoEmbeddable {
     @Embedded
     private Cep cep;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String logradouro;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private String numero;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 80)
     private String bairro;
 
-    @Column(nullable = true)
+    @Column(nullable = true, length = 150)
     private String complemento;
 }

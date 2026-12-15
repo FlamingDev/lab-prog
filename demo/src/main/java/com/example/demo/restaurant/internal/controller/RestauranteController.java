@@ -69,7 +69,7 @@ public class RestauranteController {
     @PutMapping("/{restauranteId}/horarios")
     public ResponseEntity<Void> atualizarHorariosFuncionamento(
             @PathVariable UUID restauranteId,
-            @RequestBody @Valid CriarHorarioFuncionamentoRequest request
+            @RequestBody @Valid AtualizarHorarioFuncionamentoRequest request
     ) {
         restauranteService.atualizarHorariosFuncionamento(restauranteId, request);
 

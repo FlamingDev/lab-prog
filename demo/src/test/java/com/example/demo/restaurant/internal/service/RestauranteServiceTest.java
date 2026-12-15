@@ -3,8 +3,8 @@ package com.example.demo.restaurant.internal.service;
 import com.example.demo.common.Cep;
 import com.example.demo.common.EnderecoEmbeddable;
 import com.example.demo.common.ImageStorageService;
-import com.example.demo.restaurant.internal.dto.CriarHorarioFuncionamentoRequest;
-import com.example.demo.restaurant.internal.dto.CriarHorarioFuncionamentoRequest.ItemHorarioRequest;
+import com.example.demo.restaurant.internal.dto.AtualizarHorarioFuncionamentoRequest;
+import com.example.demo.restaurant.internal.dto.AtualizarHorarioFuncionamentoRequest.ItemHorarioRequest;
 import com.example.demo.restaurant.internal.dto.CriarRestauranteRequest;
 import com.example.demo.restaurant.internal.entity.RestauranteEntity;
 import com.example.demo.restaurant.internal.exception.RestauranteJaCadastradoException;
@@ -133,7 +133,7 @@ class RestauranteServiceTest {
         ).toEntity(restaurante);
         restaurante.atualizarHorarios(List.of(horarioAntigo));
 
-        var novosHorariosRequest = new CriarHorarioFuncionamentoRequest(List.of(
+        var novosHorariosRequest = new AtualizarHorarioFuncionamentoRequest(List.of(
                 new ItemHorarioRequest(DayOfWeek.MONDAY, LocalTime.of(11, 0), LocalTime.of(15, 0)),
                 new ItemHorarioRequest(DayOfWeek.MONDAY, LocalTime.of(18, 0), LocalTime.of(23, 0)),
                 new ItemHorarioRequest(DayOfWeek.FRIDAY, LocalTime.of(18, 0), LocalTime.of(23, 30))
@@ -157,7 +157,7 @@ class RestauranteServiceTest {
     @DisplayName("Deve lançar RestauranteNaoEncontradoException ao atualizar horários de restaurante inexistente")
     void deveLancarExcecaoAoAtualizarHorariosDeRestauranteInexistente() {
         UUID restauranteId = UUID.randomUUID();
-        var request = new CriarHorarioFuncionamentoRequest(List.of(
+        var request = new AtualizarHorarioFuncionamentoRequest(List.of(
                 new ItemHorarioRequest(DayOfWeek.TUESDAY, LocalTime.of(10, 0), LocalTime.of(20, 0))
         ));
 
@@ -170,7 +170,7 @@ class RestauranteServiceTest {
     @Test
     @DisplayName("Deve lançar IllegalArgumentException ao atualizar horários com restauranteId nulo")
     void deveLancarExcecaoAoAtualizarHorariosComIdNulo() {
-        var request = new CriarHorarioFuncionamentoRequest(List.of(
+        var request = new AtualizarHorarioFuncionamentoRequest(List.of(
                 new ItemHorarioRequest(DayOfWeek.TUESDAY, LocalTime.of(10, 0), LocalTime.of(20, 0))
         ));
 

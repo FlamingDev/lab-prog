@@ -25,13 +25,13 @@ public class RestauranteEntity{
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 150)
     private String nome;
 
     @Column(columnDefinition = "TEXT")
     private String descricao;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 20)
     private String telefone;
 
     @Column(name = "logo_url", length = 500)
@@ -43,8 +43,8 @@ public class RestauranteEntity{
     @Column(nullable = false)
     private Boolean ativo; // restaurante esta ativo na plataforma
 
-    @Column(name = "valor_minimo_pedido", precision = 10, scale = 2)
-    private BigDecimal valorMinimoPedido;
+    @Column(name = "valor_minimo_pedido", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valorMinimoPedido = BigDecimal.ZERO;
 
     @Embedded
     private EnderecoEmbeddable endereco;

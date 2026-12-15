@@ -38,7 +38,7 @@ public class ClienteEntity {
     @Column(nullable = false)
     private Boolean ativo;
 
-    @OneToMany(mappedBy = "cliente", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "cliente", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ClienteEnderecoEntity> enderecos = new ArrayList<>();
 
     public ClienteEntity(String nome, String cpf) {

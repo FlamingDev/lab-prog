@@ -2,6 +2,11 @@ import { useEffect, useState } from 'react';
 import { Upload } from 'lucide-react';
 import { Button } from '@/components/ui';
 import './FormularioRestaurante.css';
+import { 
+  agruparHorariosEmFaixas,
+  criarFaixaHorarioPadrao,
+  SeletorHorariosFuncionamento,
+  validarEConverterFaixasParaBackend,} from '@/modules/cardapio/components/SeletorHorariosFuncionamento/SeletorHorariosFuncionamento';
 
 function extrairCepInicial(endereco) {
   if (!endereco?.cep) return '';
@@ -37,6 +42,10 @@ export function FormularioRestaurante({
   const [erros, setErros] = useState([]);
   const [salvando, setSalvando] = useState(false);
 
+  const [faixasHorario, setFaixasHorario] = useState(() => [
+    criarFaixaHorarioPadrao(),
+  ]);
+
   // Preenche o formulário automaticamente quando valoresIniciais são fornecidos (ex: edição)
   useEffect(() => {
     if (!valoresIniciais) return;
@@ -60,6 +69,9 @@ export function FormularioRestaurante({
     setNumero(valoresIniciais.endereco?.numero || '');
     setBairro(valoresIniciais.endereco?.bairro || '');
     setComplemento(valoresIniciais.endereco?.complemento || '');
+    setFaixasHorario(
+      agruparHorariosEmFaixas(valoresIniciais.horariosFuncionamento)
+    );
     setErros([]);
   }, [valoresIniciais]);
 
@@ -138,6 +150,16 @@ export function FormularioRestaurante({
       errosForm.push('Informe o bairro.');
     }
 
+    let horariosFuncionamento = [];
+    if (faixasHorario.length > 0){
+      const resultado = validarEConverterFaixasParaBackend(faixasHorario);
+      if (resultado.erro) {
+        errosForm.push(resultado.erro);
+        return;
+      }
+      horariosFuncionamento = resultado.horariosFuncionamento;
+    }
+
     setErros(errosForm);
 
     if (errosForm.length > 0) {
@@ -150,6 +172,7 @@ export function FormularioRestaurante({
 
     try {
       setSalvando(true);
+
       await aoSubmeter({
         nome,
         descricao,
@@ -164,6 +187,7 @@ export function FormularioRestaurante({
           bairro,
           complemento,
         },
+        horariosFuncionamento
       });
     } catch (err) {
       setErros([err.message || 'Erro ao salvar restaurante.']);
@@ -467,6 +491,15 @@ export function FormularioRestaurante({
             />
           </div>
         </div>
+      </section>
+
+      <section className="formulario-restaurante__secao">
+        <h2 className='formulario-restaurante__secao-titulo'>Horários de Funcionamento (opcional)</h2>
+        <p class="pagina-novo-restaurante__subtitulo">Preencha os horários de funcionamento do seu restaurante ou cadastre-os depois.</p>
+        <SeletorHorariosFuncionamento
+          faixas={faixasHorario}
+          setFaixas={setFaixasHorario}
+        />
       </section>
 
       <div className="formulario-restaurante__rodape">

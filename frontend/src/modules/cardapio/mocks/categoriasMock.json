@@ -1,0 +1,27 @@
+[
+  {
+    "id": "cat-global-1",
+    "nome": "LANCHES",
+    "descricao": "Itens principais"
+  },
+  {
+    "id": "cat-global-2",
+    "nome": "APERITIVOS",
+    "descricao": "Porções para compartilhar"
+  },
+  {
+    "id": "cat-global-3",
+    "nome": "DOCES / SOBREMESAS",
+    "descricao": "Fechamento perfeito"
+  },
+  {
+    "id": "cat-global-4",
+    "nome": "BEBIDAS",
+    "descricao": "Refrigerantes e sucos naturais"
+  },
+  {
+    "id": "cat-global-5",
+    "nome": "COMBOS DA CASA",
+    "descricao": "Lanche + acompanhamento + bebida"
+  }
+]

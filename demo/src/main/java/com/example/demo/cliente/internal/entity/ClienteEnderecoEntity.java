@@ -17,14 +17,14 @@ public class ClienteEnderecoEntity {
     @GeneratedValue(strategy = GenerationType.UUID)
     private UUID id;
 
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "cliente_id")
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "cliente_id", nullable = false)
     private ClienteEntity cliente;
 
     @Embedded
     private EnderecoEmbeddable endereco;
 
-    @Column()
+    @Column(length = 50)
     private String apelido;
 
     @Column(nullable = false)

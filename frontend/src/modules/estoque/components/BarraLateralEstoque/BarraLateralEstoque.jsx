@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Clock } from 'lucide-react';
+import { Clock, Utensils } from 'lucide-react';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import './BarraLateralEstoque.css';
 
@@ -47,11 +47,11 @@ export function BarraLateralEstoque({
     }
   }
 
-  function navegarParaCategorias() {
+  function navegarParaCardapio() {
     if (restauranteId) {
-      navigate(`/restaurantes/${restauranteId}/categorias`);
+      navigate(`/restaurantes/${restauranteId}/cardapio`);
     } else {
-      navigate('/categorias');
+      navigate('/cardapio');
     }
   }
 
@@ -138,25 +138,13 @@ export function BarraLateralEstoque({
             <button
               type="button"
               className={`barra-lateral__item ${
-                abaAtiva === 'categorias' ? 'barra-lateral__item--ativo' : ''
+                abaAtiva === 'cardapio' ? 'barra-lateral__item--ativo' : ''
               }`.trim()}
-              onClick={navegarParaCategorias}
-              title="Categorias"
+              onClick={navegarParaCardapio}
+              title="Cardápio"
             >
-              <svg
-                viewBox="0 0 24 24"
-                width="17"
-                height="17"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
-                <line x1="7" y1="7" x2="7.01" y2="7" />
-              </svg>
-              <span className="barra-lateral__item-texto">Categorias</span>
+              <Utensils size={17} />
+              <span className="barra-lateral__item-texto">Cardápio</span>
             </button>
           </li>
 

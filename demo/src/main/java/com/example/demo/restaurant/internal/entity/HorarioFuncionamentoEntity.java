@@ -19,10 +19,11 @@ public class HorarioFuncionamentoEntity {
     private UUID id;
 
     @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @JoinColumn(name = "restaurante_id", nullable = false)
     private RestauranteEntity restaurante;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false, name = "dia_semana")
+    @Column(nullable = false, name = "dia_semana", length = 9)
     private DayOfWeek diaSemana;
 
     @Column(nullable = false, name = "hora_abertura")

@@ -1,22 +1,8 @@
 import { API_URLS } from '@/config/apiUrls';
-
-async function extrairMensagemErro(resposta, mensagemPadrao) {
-  try {
-    const corpo = await resposta.json();
-    if (corpo?.validacoes?.length > 0) {
-      return corpo.validacoes.map((v) => `${v.campo}: ${v.mensagem}`).join('\n');
-    }
-    if (corpo?.mensagem) {
-      return corpo.mensagem;
-    }
-  } catch {
-    // Caso a resposta de erro não seja JSON
-  }
-  return mensagemPadrao;
-}
+import { extrairMensagemErro, requisicaoHttp } from '@/utils/httpClient';
 
 export async function listarProdutos(restauranteId, token) {
-  const resposta = await fetch(API_URLS.produtos.base(restauranteId), {
+  const resposta = await requisicaoHttp(API_URLS.produtos.base(restauranteId), {
     method: 'GET',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -26,7 +12,10 @@ export async function listarProdutos(restauranteId, token) {
 
   if (!resposta.ok) {
     throw new Error(
-      await extrairMensagemErro(resposta, 'Erro ao listar produtos e fichas técnicas.')
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao listar produtos e fichas técnicas.'
+      )
     );
   }
 
@@ -34,7 +23,7 @@ export async function listarProdutos(restauranteId, token) {
 }
 
 export async function criarProduto(restauranteId, dados, token) {
-  const resposta = await fetch(API_URLS.produtos.base(restauranteId), {
+  const resposta = await requisicaoHttp(API_URLS.produtos.base(restauranteId), {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -64,22 +53,33 @@ export async function criarProduto(restauranteId, dados, token) {
 
   if (!resposta.ok) {
     throw new Error(
-      await extrairMensagemErro(resposta, 'Erro ao cadastrar produto e ficha técnica.')
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao cadastrar produto e ficha técnica.'
+      )
     );
   }
 
   return resposta.json();
 }
 
-export async function atualizarNomeProduto(restauranteId, produtoId, nome, token) {
-  const resposta = await fetch(API_URLS.produtos.porId(restauranteId, produtoId), {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({ nome }),
-  });
+export async function atualizarNomeProduto(
+  restauranteId,
+  produtoId,
+  nome,
+  token
+) {
+  const resposta = await requisicaoHttp(
+    API_URLS.produtos.porId(restauranteId, produtoId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ nome }),
+    }
+  );
 
   if (!resposta.ok) {
     throw new Error(
@@ -96,7 +96,7 @@ export async function atualizarFichaTecnicaProduto(
   ingredientes,
   token
 ) {
-  const resposta = await fetch(
+  const resposta = await requisicaoHttp(
     API_URLS.produtos.ingredientesDoProduto(restauranteId, produtoId),
     {
       method: 'PUT',
@@ -115,7 +115,10 @@ export async function atualizarFichaTecnicaProduto(
 
   if (!resposta.ok) {
     throw new Error(
-      await extrairMensagemErro(resposta, 'Erro ao atualizar ficha técnica do produto.')
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao atualizar ficha técnica do produto.'
+      )
     );
   }
 

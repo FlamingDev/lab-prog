@@ -15,10 +15,10 @@ public class OpcaoItemEntity {
     private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "grupo_opcao_id")
+    @JoinColumn(name = "grupo_opcao_id", nullable = false)
     private GrupoOpcaoEntity grupoOpcao;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 100)
     String nome;
 
     @Column(name = "preco_adicional", nullable = false, precision = 10, scale = 2)

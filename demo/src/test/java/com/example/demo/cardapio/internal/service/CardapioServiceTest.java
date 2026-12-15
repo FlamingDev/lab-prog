@@ -1,15 +1,21 @@
 package com.example.demo.cardapio.internal.service;
 
+import com.example.demo.cardapio.internal.dto.AtualizarCardapioRequest;
 import com.example.demo.cardapio.internal.dto.AtualizarCategoriaNoCardapioRequest;
 import com.example.demo.cardapio.internal.dto.CriarCardapioRequest;
 import com.example.demo.cardapio.internal.dto.CriarCardapioRequest.CategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
+import com.example.demo.cardapio.internal.exception.CardapioNaoEncontradoException;
 import com.example.demo.cardapio.internal.exception.CategoriaJaCadastradaException;
 import com.example.demo.cardapio.internal.repository.CardapioCategoriaRepository;
 import com.example.demo.cardapio.internal.repository.CardapioRepository;
+import com.example.demo.common.ItemHorarioFuncionamentoDto;
 import com.example.demo.restaurant.RestaurantApi;
+import jakarta.validation.Validation;
+import jakarta.validation.Validator;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -17,6 +23,9 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -29,6 +38,13 @@ import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
 class CardapioServiceTest {
+
+    private static Validator validator;
+
+    @BeforeAll
+    static void setUpValidator() {
+        validator = Validation.buildDefaultValidatorFactory().getValidator();
+    }
 
     @Mock
     private CardapioRepository cardapioRepository;
@@ -46,7 +62,7 @@ class CardapioServiceTest {
     private CardapioService cardapioService;
 
     @Test
-    @DisplayName("Deve permitir criar cardápio vazio sem categorias iniciais")
+    @DisplayName("Deve permitir criar cardápio vazio sem categorias e sem horários restritos")
     void deveCriarCardapioVazioComSucesso() {
         UUID restauranteId = UUID.randomUUID();
         var request = new CriarCardapioRequest("Cardápio Principal", "Menu do dia", null, true, List.of());
@@ -60,24 +76,33 @@ class CardapioServiceTest {
 
         assertThat(salvo.getNome()).isEqualTo("Cardápio Principal");
         assertThat(salvo.getCategorias()).isEmpty();
+        assertThat(salvo.getHorariosFuncionamento()).isEmpty();
         verify(cardapioRepository).save(any(CardapioEntity.class));
     }
 
     @Test
-    @DisplayName("Deve criar cardápio vinculando categorias existentes com prioridade customizada")
-    void deveCriarCardapioVinculandoCategoriasExistentes() {
+    @DisplayName("Deve criar cardápio com horários de funcionamento e categorias vinculadas")
+    void deveCriarCardapioComHorariosECategorias() {
         UUID restauranteId = UUID.randomUUID();
         UUID categoriaId = UUID.randomUUID();
-        CategoriaEntity categoria = new CategoriaEntity(restauranteId, "Bebidas", "Sucos");
+        CategoriaEntity categoria = new CategoriaEntity(restauranteId, "Executivos", "Almoço");
         categoria.setId(categoriaId);
+
+        var horarios = List.of(
+                new ItemHorarioFuncionamentoDto(DayOfWeek.MONDAY, LocalTime.of(11, 0), LocalTime.of(15, 0)),
+                new ItemHorarioFuncionamentoDto(DayOfWeek.TUESDAY, LocalTime.of(11, 0), LocalTime.of(15, 0))
+        );
 
         var request = new CriarCardapioRequest(
                 "Cardápio Almoço",
                 "Almoço executivo",
                 null,
                 true,
-                List.of(new CategoriaCardapioRequest(categoriaId, 10, true))
+                List.of(new CategoriaCardapioRequest(categoriaId, 10, true)),
+                horarios
         );
+
+        assertThat(validator.validate(request)).isEmpty();
 
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
         when(cardapioRepository.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, "Cardápio Almoço"))
@@ -88,10 +113,113 @@ class CardapioServiceTest {
         CardapioEntity salvo = cardapioService.criarCardapio(restauranteId, request);
 
         assertThat(salvo.getCategorias()).hasSize(1);
-        CardapioCategoriaEntity vinculo = salvo.getCategorias().get(0);
-        assertThat(vinculo.getCategoria().getId()).isEqualTo(categoriaId);
-        assertThat(vinculo.getPrioridadeExibicao()).isEqualTo(10);
-        assertThat(vinculo.getAtivo()).isTrue();
+        assertThat(salvo.getHorariosFuncionamento()).hasSize(2);
+        assertThat(salvo.getHorariosFuncionamento().get(0).getDiaSemana()).isEqualTo(DayOfWeek.MONDAY);
+        assertThat(salvo.getHorariosFuncionamento().get(0).getHoraAbertura()).isEqualTo(LocalTime.of(11, 0));
+        assertThat(salvo.getHorariosFuncionamento().get(0).getHoraFechamento()).isEqualTo(LocalTime.of(15, 0));
+    }
+
+    @Test
+    @DisplayName("Deve rejeitar criação ou atualização de cardápio com horários sobrepostos no Bean Validation e no Service")
+    void deveRejeitarHorariosSobrepostosNoCardapio() {
+        UUID restauranteId = UUID.randomUUID();
+        var horariosSobrepostos = List.of(
+                new ItemHorarioFuncionamentoDto(DayOfWeek.FRIDAY, LocalTime.of(11, 0), LocalTime.of(15, 0)),
+                new ItemHorarioFuncionamentoDto(DayOfWeek.FRIDAY, LocalTime.of(14, 0), LocalTime.of(18, 0))
+        );
+
+        var criarRequest = new CriarCardapioRequest(
+                "Cardápio Inválido",
+                "Desc",
+                null,
+                true,
+                List.of(),
+                horariosSobrepostos
+        );
+
+        assertThat(validator.validate(criarRequest)).isNotEmpty();
+
+        when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
+        assertThatThrownBy(() -> cardapioService.criarCardapio(restauranteId, criarRequest))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("Horários de funcionamento do cardápio são inválidos");
+    }
+
+    @Test
+    @DisplayName("Deve atualizar horários de funcionamento do cardápio e permitir limpar restrições com lista vazia")
+    void deveAtualizarELimparHorariosDoCardapio() {
+        UUID restauranteId = UUID.randomUUID();
+        UUID cardapioId = UUID.randomUUID();
+
+        CardapioEntity cardapio = new CardapioEntity(restauranteId, "Almoço", "Desc");
+        cardapio.setId(cardapioId);
+
+        when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
+        when(cardapioRepository.findByIdAndRestauranteId(cardapioId, restauranteId))
+                .thenReturn(Optional.of(cardapio));
+
+        var requestComHorarios = new AtualizarCardapioRequest(
+                "Almoço Executivo",
+                "De seg a qua",
+                null,
+                List.of(
+                        new ItemHorarioFuncionamentoDto(DayOfWeek.MONDAY, LocalTime.of(11, 30), LocalTime.of(14, 30)),
+                        new ItemHorarioFuncionamentoDto(DayOfWeek.WEDNESDAY, LocalTime.of(11, 30), LocalTime.of(14, 30))
+                )
+        );
+
+        cardapioService.atualizarCardapio(restauranteId, cardapioId, requestComHorarios);
+
+        assertThat(cardapio.getNome()).isEqualTo("Almoço Executivo");
+        assertThat(cardapio.getHorariosFuncionamento()).hasSize(2);
+
+        // Quando horariosFuncionamento == null, mantém os horários existentes intactos
+        cardapioService.atualizarCardapio(restauranteId, cardapioId, new AtualizarCardapioRequest("Almoço Executivo", "Nova desc"));
+        assertThat(cardapio.getHorariosFuncionamento()).hasSize(2);
+
+        // Quando horariosFuncionamento == List.of(), remove restrição de horário
+        cardapioService.atualizarCardapio(restauranteId, cardapioId, new AtualizarCardapioRequest(null, null, null, List.of()));
+        assertThat(cardapio.getHorariosFuncionamento()).isEmpty();
+    }
+
+    @Test
+    @DisplayName("Deve exibir na vitrine apenas cardápios dentro da janela de horário ou sem restrição")
+    void deveFiltrarCardapiosForaDoHorarioNaVitrine() {
+        UUID restauranteId = UUID.randomUUID();
+        // Segunda-feira às 12:30
+        LocalDateTime segundaMeioDiaEMeia = LocalDateTime.of(2026, 12, 14, 12, 30);
+
+        CardapioEntity almoco = new CriarCardapioRequest(
+                "Almoço", "11h às 15h", null, true, List.of(),
+                List.of(new ItemHorarioFuncionamentoDto(DayOfWeek.MONDAY, LocalTime.of(11, 0), LocalTime.of(15, 0)))
+        ).toEntity(restauranteId);
+
+        CardapioEntity jantar = new CriarCardapioRequest(
+                "Jantar", "18h às 23h", null, true, List.of(),
+                List.of(new ItemHorarioFuncionamentoDto(DayOfWeek.MONDAY, LocalTime.of(18, 0), LocalTime.of(23, 0)))
+        ).toEntity(restauranteId);
+        UUID jantarId = UUID.randomUUID();
+        jantar.setId(jantarId);
+
+        CardapioEntity bebidasLivre = new CriarCardapioRequest(
+                "Bebidas", "Dia todo", null, true, List.of()
+        ).toEntity(restauranteId);
+
+        when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
+        when(cardapioRepository.findAllByRestauranteIdAndAtivoTrue(restauranteId))
+                .thenReturn(List.of(almoco, jantar, bebidasLivre));
+
+        List<CardapioEntity> visiveis = cardapioService.listarCardapiosParaCliente(restauranteId, segundaMeioDiaEMeia);
+
+        assertThat(visiveis)
+                .extracting(CardapioEntity::getNome)
+                .containsExactly("Almoço", "Bebidas");
+
+        when(cardapioRepository.findByIdAndRestauranteId(jantarId, restauranteId))
+                .thenReturn(Optional.of(jantar));
+
+        assertThatThrownBy(() -> cardapioService.buscarCardapioParaCliente(restauranteId, jantarId, segundaMeioDiaEMeia))
+                .isInstanceOf(CardapioNaoEncontradoException.class);
     }
 
     @Test

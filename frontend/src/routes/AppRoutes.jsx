@@ -1,6 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PaginaLogin } from '@/modules/autenticacao/pages/PaginaLogin/PaginaLogin';
-import { PaginaCategorias } from '@/modules/cardapio/pages/PaginaCategorias/PaginaCategorias';
+import { PaginaCardapio } from '@/modules/cardapio/pages/PaginaCardapio/PaginaCardapio';
 import { PaginaEstoque } from '@/modules/estoque/pages/PaginaEstoque/PaginaEstoque';
 import { PaginaEditarRestaurante } from '@/modules/restaurante/pages/PaginaEditarRestaurante/PaginaEditarRestaurante';
 import { PaginaHorariosFuncionamento } from '@/modules/restaurante/pages/PaginaHorariosFuncionamento/PaginaHorariosFuncionamento';
@@ -40,11 +40,11 @@ export function AppRoutes() {
             element={<PaginaEstoque />}
           />
           <Route
-            path="/restaurantes/:restauranteId/categorias"
-            element={<PaginaCategorias />}
+            path="/restaurantes/:restauranteId/cardapio"
+            element={<PaginaCardapio />}
           />
           <Route path="/estoque" element={<PaginaEstoque />} />
-          <Route path="/categorias" element={<PaginaCategorias />} />
+          <Route path="/cardapio" element={<PaginaCardapio />} />
         </Route>
 
         {/* Qualquer rota desconhecida redireciona para a raiz */}

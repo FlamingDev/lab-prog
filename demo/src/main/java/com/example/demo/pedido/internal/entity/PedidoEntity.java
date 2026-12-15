@@ -8,18 +8,15 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 
 import java.math.BigDecimal;
-import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.UUID;
 
-
 /**
  * Tabela que representa um pedido de um restaurante.
  */
-
 @Entity
 @Table(name = "pedido")
 @Getter
@@ -39,35 +36,35 @@ public class PedidoEntity {
     @AttributeOverrides({
             @AttributeOverride(
                     name = "cep.cep",
-                    column = @Column(name = "entrega_cep", nullable = false)
+                    column = @Column(name = "entrega_cep", nullable = false, length = 9)
             ),
             @AttributeOverride(
                     name = "logradouro",
-                    column = @Column(name = "entrega_logradouro", nullable = false)
+                    column = @Column(name = "entrega_logradouro", nullable = false, length = 150)
             ),
             @AttributeOverride(
                     name = "numero",
-                    column = @Column(name = "entrega_numero", nullable = false)
+                    column = @Column(name = "entrega_numero", nullable = false, length = 20)
             ),
             @AttributeOverride(
                     name = "bairro",
-                    column = @Column(name = "entrega_bairro", nullable = false)
+                    column = @Column(name = "entrega_bairro", nullable = false, length = 80)
             ),
             @AttributeOverride(
                     name = "complemento",
-                    column = @Column(name = "entrega_complemento")
+                    column = @Column(name = "entrega_complemento", length = 150)
             )
     })
     private EnderecoEmbeddable enderecoEntrega;
 
-    /**
-     * subtotalItens = ItemPedid
-     */
     @Column(name = "valor_itens", nullable = false, precision = 10, scale = 2)
     private BigDecimal subtotalItens = BigDecimal.ZERO;
 
     @Column(name = "valor_entrega", nullable = false, precision = 10, scale = 2)
-    private BigDecimal valorEntrega;
+    private BigDecimal valorEntrega = BigDecimal.ZERO;
+
+    @Column(name = "valor_desconto", nullable = false, precision = 10, scale = 2)
+    private BigDecimal valorDesconto = BigDecimal.ZERO;
 
     @Column(name = "valor_total", nullable = false, precision = 10, scale = 2)
     private BigDecimal valorTotal = BigDecimal.ZERO;
@@ -75,7 +72,6 @@ public class PedidoEntity {
     /**
      * Timestamps operacionais
      */
-
     @Column(name = "criado_em", nullable = false, updatable = false)
     private OffsetDateTime criadoEm;
 
@@ -92,13 +88,13 @@ public class PedidoEntity {
     private OffsetDateTime canceladoEm;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", nullable = false)
+    @Column(name = "status", nullable = false, length = 30)
     private StatusPedido statusPedido;
 
-    @Column(name = "motivo_cancelamento")
+    @Column(name = "motivo_cancelamento", columnDefinition = "TEXT")
     private String motivoCancelamento;
 
-    @OneToMany(mappedBy = "pedido", fetch = FetchType.LAZY)
+    @OneToMany(mappedBy = "pedido", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPedidoEntity> itens = new ArrayList<>();
 
     public PedidoEntity(
@@ -106,23 +102,24 @@ public class PedidoEntity {
             UUID clienteId,
             EnderecoEmbeddable enderecoEntrega,
             BigDecimal valorEntrega
-
     ) {
-        this.restauranteId = restauranteId;
-        this.clienteId = clienteId;
-        this.enderecoEntrega = enderecoEntrega;
+        this.restauranteId = Objects.requireNonNull(restauranteId, "Restaurante é obrigatório.");
+        this.clienteId = Objects.requireNonNull(clienteId, "Cliente é obrigatório.");
+        this.enderecoEntrega = Objects.requireNonNull(enderecoEntrega, "Endereço de entrega é obrigatório.");
         this.valorEntrega = valorEntrega == null ? BigDecimal.ZERO : valorEntrega;
+        this.valorDesconto = BigDecimal.ZERO;
         this.statusPedido = StatusPedido.CRIADO;
         this.criadoEm = OffsetDateTime.now();
-        this.valorTotal = valorTotal.add(this.valorEntrega);
+        this.valorTotal = this.valorTotal.add(this.valorEntrega);
     }
 
-    /*public void adicionarItem(ItemPedidoEntity itemPedido){
+    public void adicionarItem(ItemPedidoEntity itemPedido) {
         garantirModificavel();
-        if (itemPedido == null) throw new IllegalArgumentException("Item não pode ser nulo.");
+        if (itemPedido == null) {
+            throw new IllegalArgumentException("Item não pode ser nulo.");
+        }
 
-        // checando se já existe um item equivalente
-        // se existir, apenas juntamos os dois
+        // Se já existe um item equivalente (mesmo item, observação e adicionais), soma a quantidade
         this.itens.stream()
                 .filter(itemExistente -> itemExistente.ehIgualA(itemPedido))
                 .findFirst()
@@ -135,7 +132,7 @@ public class PedidoEntity {
                         }
                 );
         adicionarItemAoTotal(itemPedido);
-    }*/
+    }
 
     private void adicionarItemAoTotal(ItemPedidoEntity itemPedido) {
         BigDecimal subtotal = itemPedido.getSubtotalItem();
@@ -144,36 +141,52 @@ public class PedidoEntity {
         this.valorTotal = this.valorTotal.add(subtotal);
     }
 
-    public void confirmar(OffsetDateTime dateTime){
+    public void confirmar(OffsetDateTime dateTime) {
+        transicionaSePuderPara(StatusPedido.CONFIRMADO);
         this.confirmadoEm = dateTime;
     }
 
-    public void despacharParaEntrega(OffsetDateTime dateTime){
+    public void iniciarPreparo() {
+        transicionaSePuderPara(StatusPedido.EM_PREPARO);
+    }
+
+    public void marcarComoPronto() {
+        transicionaSePuderPara(StatusPedido.PRONTO);
+    }
+
+    public void despacharParaEntrega(OffsetDateTime dateTime) {
+        if (this.statusPedido == StatusPedido.CONFIRMADO) {
+            this.statusPedido = StatusPedido.SAIU_PARA_ENTREGA;
+        } else {
+            transicionaSePuderPara(StatusPedido.SAIU_PARA_ENTREGA);
+        }
         this.saiuEntregaEm = dateTime;
     }
 
-    public void marcarComoEntregue(OffsetDateTime dateTime){
+    public void marcarComoEntregue(OffsetDateTime dateTime) {
+        transicionaSePuderPara(StatusPedido.ENTREGUE);
         this.entregueEm = dateTime;
     }
 
-    public void cancelar(String motivo, OffsetDateTime dateTime){
+    public void cancelar(String motivo, OffsetDateTime dateTime) {
+        transicionaSePuderPara(StatusPedido.CANCELADO);
         this.canceladoEm = dateTime;
         this.motivoCancelamento = motivo;
     }
 
-    /*private void transicionaSePuderPara(StatusPedido novoStatus) {
+    private void transicionaSePuderPara(StatusPedido novoStatus) {
         if (!this.statusPedido.podeTransicionarPara(novoStatus)) {
             throw new IllegalStateException(
                     String.format("Transição inválida de %s para %s", this.statusPedido, novoStatus)
             );
         }
         this.statusPedido = novoStatus;
-    }*/
+    }
 
-    /*private void garantirModificavel() {
+    private void garantirModificavel() {
         if (this.statusPedido != StatusPedido.CRIADO) {
             throw new IllegalStateException("Não é possível alterar itens de um pedido com status: "
                     + this.statusPedido);
         }
-    }*/
+    }
 }

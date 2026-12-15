@@ -1,32 +1,24 @@
 import { API_URLS } from '@/config/apiUrls';
-
-async function extrairMensagemErro(resposta, mensagemPadrao) {
-  try {
-    const corpo = await resposta.json();
-    if (corpo?.validacoes?.length > 0) {
-      return corpo.validacoes.map((v) => `${v.campo}: ${v.mensagem}`).join('\n');
-    }
-    if (corpo?.mensagem) {
-      return corpo.mensagem;
-    }
-  } catch {
-    // Caso a resposta de erro não seja JSON
-  }
-  return mensagemPadrao;
-}
+import { extrairMensagemErro, requisicaoHttp } from '@/utils/httpClient';
 
 export async function listarCategorias(restauranteId, token) {
-  const resposta = await fetch(API_URLS.categorias.base(restauranteId), {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-    },
-  });
+  const resposta = await requisicaoHttp(
+    API_URLS.categorias.base(restauranteId),
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
 
   if (!resposta.ok) {
     throw new Error(
-      await extrairMensagemErro(resposta, 'Erro ao listar categorias do restaurante.')
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao listar categorias do restaurante.'
+      )
     );
   }
 
@@ -34,17 +26,20 @@ export async function listarCategorias(restauranteId, token) {
 }
 
 export async function criarCategoria(restauranteId, dados, token) {
-  const resposta = await fetch(API_URLS.categorias.base(restauranteId), {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      nome: dados.nome,
-      descricao: dados.descricao || null,
-    }),
-  });
+  const resposta = await requisicaoHttp(
+    API_URLS.categorias.base(restauranteId),
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        nome: dados.nome,
+        descricao: dados.descricao || null,
+      }),
+    }
+  );
 
   if (!resposta.ok) {
     throw new Error(
@@ -61,7 +56,7 @@ export async function atualizarCategoria(
   dados,
   token
 ) {
-  const resposta = await fetch(
+  const resposta = await requisicaoHttp(
     API_URLS.categorias.porId(restauranteId, categoriaId),
     {
       method: 'PUT',
@@ -86,7 +81,7 @@ export async function atualizarCategoria(
 }
 
 export async function excluirCategoria(restauranteId, categoriaId, token) {
-  const resposta = await fetch(
+  const resposta = await requisicaoHttp(
     API_URLS.categorias.porId(restauranteId, categoriaId),
     {
       method: 'DELETE',

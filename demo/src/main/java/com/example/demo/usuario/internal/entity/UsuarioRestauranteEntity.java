@@ -30,7 +30,7 @@ public class UsuarioRestauranteEntity {
     @Column(name = "restaurante_id", nullable = false)
     private UUID restauranteId;
 
-    @Column(name = "usuario_role", nullable = false)
+    @Column(name = "usuario_role", nullable = false, length = 50)
     @Enumerated(EnumType.STRING)
     private UsuarioRole usuarioRole;
 

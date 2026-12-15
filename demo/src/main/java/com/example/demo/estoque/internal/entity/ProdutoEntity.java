@@ -15,7 +15,12 @@ import java.util.Objects;
 import java.util.UUID;
 
 @Entity
-@Table(name = "produto")
+@Table(
+        name = "produto",
+        uniqueConstraints = {
+                @UniqueConstraint(name = "uk_produto_restaurante_nome", columnNames = {"restaurante_id", "nome"})
+        }
+)
 @Getter
 @Setter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

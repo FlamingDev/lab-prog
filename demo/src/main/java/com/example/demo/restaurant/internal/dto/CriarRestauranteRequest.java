@@ -1,7 +1,11 @@
 package com.example.demo.restaurant.internal.dto;
 
+import com.example.demo.cardapio.internal.entity.HorarioCardapioEntity;
 import com.example.demo.common.Cep;
 import com.example.demo.common.EnderecoEmbeddable;
+import com.example.demo.common.HorarioFuncionamentoValido;
+import com.example.demo.common.ItemHorarioFuncionamentoDto;
+import com.example.demo.restaurant.internal.entity.HorarioFuncionamentoEntity;
 import com.example.demo.restaurant.internal.entity.RestauranteEntity;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -11,6 +15,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record CriarRestauranteRequest(
 
@@ -30,7 +35,10 @@ public record CriarRestauranteRequest(
 
         @NotNull(message = "O endereço é obrigatório")
         @Valid
-        EnderecoRequestDto endereco
+        EnderecoRequestDto endereco,
+
+        @HorarioFuncionamentoValido
+        List<@Valid ItemHorarioFuncionamentoDto> horariosFuncionamento
 ) {
 
     public record EnderecoRequestDto(
@@ -64,12 +72,27 @@ public record CriarRestauranteRequest(
         var enderecoEmbeddable = this.endereco != null ? this.endereco.toEmbeddable() : null;
         var valorMinimo = this.valorMinimoPedido != null ? this.valorMinimoPedido : BigDecimal.ZERO;
 
-        return new RestauranteEntity(
+        var restaurante = new RestauranteEntity(
                 this.nome,
                 this.descricao,
                 this.telefone,
                 valorMinimo,
                 enderecoEmbeddable
         );
+
+        if (this.horariosFuncionamento != null && !this.horariosFuncionamento.isEmpty()) {
+            List<HorarioFuncionamentoEntity> horarios = this.horariosFuncionamento.stream()
+                    .map(h -> new HorarioFuncionamentoEntity(
+                            restaurante,
+                            h.diaSemana(),
+                            h.horaAbertura(),
+                            h.horaFechamento()
+                    ))
+                    .toList();
+
+            restaurante.atualizarHorarios(horarios);
+        }
+
+        return restaurante;
     }
 }

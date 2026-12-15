@@ -7,18 +7,24 @@ import com.example.demo.cardapio.internal.dto.CriarCardapioRequest.CategoriaCard
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
+import com.example.demo.cardapio.internal.entity.HorarioCardapioEntity;
 import com.example.demo.cardapio.internal.exception.CardapioJaCadastradoException;
 import com.example.demo.cardapio.internal.exception.CardapioNaoEncontradoException;
 import com.example.demo.cardapio.internal.exception.CategoriaJaCadastradaException;
 import com.example.demo.cardapio.internal.exception.CategoriaNaoEncontradaException;
 import com.example.demo.cardapio.internal.repository.CardapioCategoriaRepository;
 import com.example.demo.cardapio.internal.repository.CardapioRepository;
+import com.example.demo.common.HorarioFuncionamentoValidator;
+import com.example.demo.common.ItemHorarioFuncionamentoDto;
 import com.example.demo.restaurant.RestaurantApi;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.DayOfWeek;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -34,17 +40,26 @@ public class CardapioService {
     private final RestaurantApi restaurantApi;
 
     // =================================================================================================
-    // VISÃO DO CLIENTE (VITRINE): Apenas cardápios ativos e categorias ativas no cardápio
+    // VISÃO DO CLIENTE (VITRINE): Apenas cardápios ativos, dentro do horário e com categorias ativas
     // =================================================================================================
 
     /**
      * [VISUALIZAÇÃO DO CLIENTE]
-     * Lista todos os cardápios ativos do restaurante, mantendo apenas as categorias ativas.
+     * Lista todos os cardápios ativos do restaurante que estejam dentro de sua janela de horário atual
+     * (ou sem restrição de horário), mantendo apenas as categorias ativas.
      */
     @Transactional(readOnly = true)
     public List<CardapioEntity> listarCardapiosParaCliente(UUID restauranteId) {
+        return listarCardapiosParaCliente(restauranteId, LocalDateTime.now());
+    }
+
+    @Transactional(readOnly = true)
+    public List<CardapioEntity> listarCardapiosParaCliente(UUID restauranteId, LocalDateTime dataHoraAtual) {
         validarRestauranteExistente(restauranteId);
-        List<CardapioEntity> cardapios = cardapioRepository.findAllByRestauranteIdAndAtivoTrue(restauranteId);
+        List<CardapioEntity> cardapios = cardapioRepository.findAllByRestauranteIdAndAtivoTrue(restauranteId)
+                .stream()
+                .filter(cardapio -> estaNoHorario(cardapio, dataHoraAtual))
+                .toList();
         cardapios.forEach(cardapio ->
                 cardapio.getCategorias().removeIf(cc -> !Boolean.TRUE.equals(cc.getAtivo()))
         );
@@ -53,12 +68,18 @@ public class CardapioService {
 
     /**
      * [VISUALIZAÇÃO DO CLIENTE]
-     * Busca um cardápio ativo específico do restaurante, mantendo apenas as categorias ativas.
+     * Busca um cardápio ativo específico do restaurante (desde que esteja dentro da janela de horário),
+     * mantendo apenas as categorias ativas.
      */
     @Transactional(readOnly = true)
     public CardapioEntity buscarCardapioParaCliente(UUID restauranteId, UUID cardapioId) {
+        return buscarCardapioParaCliente(restauranteId, cardapioId, LocalDateTime.now());
+    }
+
+    @Transactional(readOnly = true)
+    public CardapioEntity buscarCardapioParaCliente(UUID restauranteId, UUID cardapioId, LocalDateTime dataHoraAtual) {
         CardapioEntity cardapio = consultaCardapioSeValido(restauranteId, cardapioId);
-        if (!Boolean.TRUE.equals(cardapio.getAtivo())) {
+        if (!Boolean.TRUE.equals(cardapio.getAtivo()) || !estaNoHorario(cardapio, dataHoraAtual)) {
             throw new CardapioNaoEncontradoException("Este cardápio não está disponível no momento.");
         }
         cardapio.getCategorias().removeIf(cc -> !Boolean.TRUE.equals(cc.getAtivo()));
@@ -66,7 +87,7 @@ public class CardapioService {
     }
 
     // =================================================================================================
-    // GERENCIAMENTO (ADMIN): Cardápios e associações com categorias
+    // GERENCIAMENTO (ADMIN): Cardápios, horários de funcionamento e associações com categorias
     // =================================================================================================
 
     /**
@@ -90,7 +111,7 @@ public class CardapioService {
 
     /**
      * [GERENCIAMENTO - ADMIN]
-     * Cria um novo cardápio (podendo nascer vazio ou já vinculando categorias existentes do restaurante).
+     * Cria um novo cardápio (podendo nascer vazio, com categorias vinculadas e/ou com horários de funcionamento).
      */
     @Transactional
     public CardapioEntity criarCardapio(UUID restauranteId, CriarCardapioRequest request) {
@@ -99,6 +120,8 @@ public class CardapioService {
         if (request == null) {
             throw new IllegalArgumentException("Os dados do cardápio são obrigatórios.");
         }
+
+        validarHorariosSeInformados(request.horariosFuncionamento());
 
         if (cardapioRepository.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, request.nome())) {
             throw new CardapioJaCadastradoException("Já existe um cardápio cadastrado com esse nome neste restaurante.");
@@ -119,7 +142,8 @@ public class CardapioService {
 
     /**
      * [GERENCIAMENTO - ADMIN]
-     * Atualiza dados básicos do cardápio (nome, descrição e banner).
+     * Atualiza dados básicos do cardápio (nome, descrição, banner) e, quando informado, seus horários de funcionamento.
+     * Caso horariosFuncionamento seja enviado como lista vazia, remove as restrições de horário do cardápio.
      */
     @Transactional
     public CardapioEntity atualizarCardapio(
@@ -130,6 +154,8 @@ public class CardapioService {
         if (request == null) {
             throw new IllegalArgumentException("Os dados para atualização do cardápio são obrigatórios.");
         }
+
+        validarHorariosSeInformados(request.horariosFuncionamento());
 
         CardapioEntity cardapio = consultaCardapioSeValido(restauranteId, cardapioId);
 
@@ -147,6 +173,18 @@ public class CardapioService {
 
         if (request.bannerUrl() != null) {
             cardapio.setBannerUri(request.bannerUrl());
+        }
+
+        if (request.horariosFuncionamento() != null) {
+            List<HorarioCardapioEntity> novosHorarios = request.horariosFuncionamento().stream()
+                    .map(item -> new HorarioCardapioEntity(
+                            cardapio,
+                            item.diaSemana(),
+                            item.horaAbertura(),
+                            item.horaFechamento()
+                    ))
+                    .toList();
+            cardapio.atualizarHorarios(novosHorarios);
         }
 
         return cardapio;
@@ -259,6 +297,27 @@ public class CardapioService {
     }
 
     // ------------------------------ MÉTODOS PRIVADOS/AUXILIARES -----------------------------------
+
+    public boolean estaNoHorario(CardapioEntity cardapio, LocalDateTime dataHoraAtual) {
+        if (cardapio.getHorariosFuncionamento() == null || cardapio.getHorariosFuncionamento().isEmpty()) {
+            return true;
+        }
+
+        DayOfWeek diaAtual = dataHoraAtual.getDayOfWeek();
+        LocalTime horaAtual = dataHoraAtual.toLocalTime();
+
+        return cardapio.getHorariosFuncionamento().stream()
+                .anyMatch(horario -> horario.getDiaSemana() == diaAtual
+                        && !horaAtual.isBefore(horario.getHoraAbertura())
+                        && horaAtual.isBefore(horario.getHoraFechamento()));
+    }
+
+
+    private void validarHorariosSeInformados(List<ItemHorarioFuncionamentoDto> horarios) {
+        if (horarios != null && !HorarioFuncionamentoValidator.validarLista(horarios)) {
+            throw new IllegalArgumentException("Horários de funcionamento do cardápio são inválidos ou possuem sobreposição.");
+        }
+    }
 
     private List<CardapioCategoriaEntity> montarVinculosCategorias(
             UUID restauranteId,

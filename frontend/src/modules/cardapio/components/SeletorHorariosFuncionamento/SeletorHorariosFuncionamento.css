@@ -1,0 +1,165 @@
+.seletor-horarios {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.seletor-horarios__cartao {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 16px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo-pagina);
+}
+
+.seletor-horarios__bloco {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.seletor-horarios__rotulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--cor-primaria-escura);
+}
+
+.seletor-horarios__dias {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.seletor-horarios__dia-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--cor-borda-forte);
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto-secundario);
+  font-size: 0.75rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+.seletor-horarios__dia-btn:hover {
+  border-color: var(--cor-destaque);
+  color: var(--cor-primaria-escura);
+}
+
+.seletor-horarios__dia-btn--ativo {
+  background-color: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: var(--cor-branco);
+}
+
+.seletor-horarios__dia-btn--ativo:hover {
+  background-color: var(--cor-destaque-hover);
+  border-color: var(--cor-destaque-hover);
+  color: var(--cor-branco);
+}
+
+.seletor-horarios__controles-hora {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seletor-horarios__campo-hora {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1px solid var(--cor-borda);
+  border-radius: 6px;
+  background-color: var(--cor-branco);
+  overflow: hidden;
+  transition: border-color 0.15s ease;
+}
+
+.seletor-horarios__campo-hora:focus-within {
+  border-color: var(--cor-primaria-escura);
+}
+
+.seletor-horarios__icone-relogio {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  padding: 0 8px;
+  border-right: 1px solid var(--cor-borda);
+  color: var(--cor-texto-secundario);
+  background-color: var(--cor-fundo-pagina);
+}
+
+.seletor-horarios__input-hora {
+  border: none;
+  outline: none;
+  background: transparent;
+  padding: 0 8px;
+  height: 100%;
+  font-size: 0.81rem;
+  color: var(--cor-texto-principal);
+  font-family: inherit;
+}
+
+.seletor-horarios__input-hora::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.seletor-horarios__separador {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--cor-texto-secundario);
+}
+
+.seletor-horarios__btn-excluir {
+  width: 34px;
+  height: 34px;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-fundo-hover);
+  color: var(--cor-texto-secundario);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.seletor-horarios__btn-excluir:hover:not(:disabled) {
+  color: var(--cor-erro);
+  border-color: var(--cor-erro);
+  background-color: var(--cor-erro-fundo);
+}
+
+.seletor-horarios__btn-excluir:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.seletor-horarios__btn-adicionar {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 2px;
+  border: none;
+  background: transparent;
+  color: var(--cor-destaque-hover);
+  font-size: 0.82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.seletor-horarios__btn-adicionar:hover {
+  text-decoration: underline;
+}

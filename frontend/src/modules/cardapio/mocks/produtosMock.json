@@ -1,0 +1,42 @@
+[
+  {
+    "id": "prod-101",
+    "nome": "Blend Bovino Artesanal 180g no Brioche",
+    "custoProducao": 9.6
+  },
+  {
+    "id": "prod-102",
+    "nome": "Duplo Smash Bacon & Cheddar",
+    "custoProducao": 12.4
+  },
+  {
+    "id": "prod-103",
+    "nome": "Cachorro-Quente Prensado Completo",
+    "custoProducao": 6.2
+  },
+  {
+    "id": "prod-104",
+    "nome": "Batata Frita Rústica 400g",
+    "custoProducao": 7.5
+  },
+  {
+    "id": "prod-105",
+    "nome": "Anéis de Cebola Empanados 300g",
+    "custoProducao": 6.8
+  },
+  {
+    "id": "prod-106",
+    "nome": "Brownie com Calda de Chocolate",
+    "custoProducao": 5.9
+  },
+  {
+    "id": "prod-107",
+    "nome": "Refrigerante Lata 350ml",
+    "custoProducao": 3.1
+  },
+  {
+    "id": "prod-108",
+    "nome": "Suco Natural de Laranja 500ml",
+    "custoProducao": 4.2
+  }
+]

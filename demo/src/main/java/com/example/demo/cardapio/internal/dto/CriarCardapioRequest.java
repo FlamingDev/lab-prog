@@ -3,6 +3,9 @@ package com.example.demo.cardapio.internal.dto;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
+import com.example.demo.cardapio.internal.entity.HorarioCardapioEntity;
+import com.example.demo.common.HorarioFuncionamentoValido;
+import com.example.demo.common.ItemHorarioFuncionamentoDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,9 +27,21 @@ public record CriarCardapioRequest(
 
         Boolean ativo,
 
-        @Valid
-        List<CategoriaCardapioRequest> categorias
+        List<@Valid CategoriaCardapioRequest> categorias,
+
+        @HorarioFuncionamentoValido
+        List<@Valid ItemHorarioFuncionamentoDto> horariosFuncionamento
 ) {
+    public CriarCardapioRequest(
+            String nome,
+            String descricao,
+            String bannerUrl,
+            Boolean ativo,
+            List<CategoriaCardapioRequest> categorias
+    ) {
+        this(nome, descricao, bannerUrl, ativo, categorias, null);
+    }
+
     public record CategoriaCardapioRequest(
             @NotNull(message = "O id da categoria é obrigatório")
             UUID categoriaId,
@@ -47,6 +62,24 @@ public record CriarCardapioRequest(
     }
 
     public CardapioEntity toEntity(UUID restauranteId) {
-        return new CardapioEntity(restauranteId, this.nome, this.descricao, this.bannerUrl, this.ativo);
+        CardapioEntity cardapio = new CardapioEntity(
+                restauranteId,
+                this.nome,
+                this.descricao,
+                this.bannerUrl,
+                this.ativo
+        );
+        if (this.horariosFuncionamento != null && !this.horariosFuncionamento.isEmpty()) {
+            List<HorarioCardapioEntity> horarios = this.horariosFuncionamento.stream()
+                    .map(h -> new HorarioCardapioEntity(
+                            cardapio,
+                            h.diaSemana(),
+                            h.horaAbertura(),
+                            h.horaFechamento()
+                    ))
+                    .toList();
+            cardapio.atualizarHorarios(horarios);
+        }
+        return cardapio;
     }
 }

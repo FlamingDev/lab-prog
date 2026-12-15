@@ -16,7 +16,7 @@ import java.util.Objects;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OverrideFuncionamento {
 
-    @Column(name = "override_funcionamento_tipo")
+    @Column(name = "override_funcionamento_tipo", length = 30)
     @Enumerated(EnumType.STRING)
     private TipoOverride tipo;
 

@@ -1,32 +1,24 @@
 import { API_URLS } from '@/config/apiUrls';
-
-async function extrairMensagemErro(resposta, mensagemPadrao) {
-  try {
-    const corpo = await resposta.json();
-    if (corpo?.validacoes?.length > 0) {
-      return corpo.validacoes.map((v) => `${v.campo}: ${v.mensagem}`).join('\n');
-    }
-    if (corpo?.mensagem) {
-      return corpo.mensagem;
-    }
-  } catch {
-    // Caso a resposta de erro não seja JSON
-  }
-  return mensagemPadrao;
-}
+import { extrairMensagemErro, requisicaoHttp } from '@/utils/httpClient';
 
 export async function listarIngredientes(restauranteId, token) {
-  const resposta = await fetch(API_URLS.ingredientes.base(restauranteId), {
-    method: 'GET',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      Accept: 'application/json',
-    },
-  });
+  const resposta = await requisicaoHttp(
+    API_URLS.ingredientes.base(restauranteId),
+    {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
 
   if (!resposta.ok) {
     throw new Error(
-      await extrairMensagemErro(resposta, 'Erro ao listar ingredientes do estoque.')
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao listar ingredientes do estoque.'
+      )
     );
   }
 
@@ -34,19 +26,22 @@ export async function listarIngredientes(restauranteId, token) {
 }
 
 export async function criarIngrediente(restauranteId, dados, token) {
-  const resposta = await fetch(API_URLS.ingredientes.base(restauranteId), {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify({
-      nome: dados.nome,
-      unidade: dados.unidade,
-      custoUnidade: Number(dados.custoUnidade),
-      quantidadeInicial: Number(dados.quantidadeInicial || 0),
-    }),
-  });
+  const resposta = await requisicaoHttp(
+    API_URLS.ingredientes.base(restauranteId),
+    {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        nome: dados.nome,
+        unidade: dados.unidade,
+        custoUnidade: Number(dados.custoUnidade),
+        quantidadeInicial: Number(dados.quantidadeInicial || 0),
+      }),
+    }
+  );
 
   if (!resposta.ok) {
     throw new Error(
@@ -63,7 +58,7 @@ export async function atualizarIngrediente(
   dados,
   token
 ) {
-  const resposta = await fetch(
+  const resposta = await requisicaoHttp(
     API_URLS.ingredientes.porId(restauranteId, ingredienteId),
     {
       method: 'PUT',
@@ -94,7 +89,7 @@ export async function movimentarEstoqueIngrediente(
   quantidade,
   token
 ) {
-  const resposta = await fetch(
+  const resposta = await requisicaoHttp(
     API_URLS.ingredientes.movimentacoes(restauranteId),
     {
       method: 'POST',
@@ -112,13 +107,16 @@ export async function movimentarEstoqueIngrediente(
 
   if (!resposta.ok) {
     throw new Error(
-      await extrairMensagemErro(resposta, 'Erro ao movimentar estoque do ingrediente.')
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao movimentar estoque do ingrediente.'
+      )
     );
   }
 }
 
 export async function excluirIngrediente(restauranteId, ingredienteId, token) {
-  const resposta = await fetch(
+  const resposta = await requisicaoHttp(
     API_URLS.ingredientes.porId(restauranteId, ingredienteId),
     {
       method: 'DELETE',

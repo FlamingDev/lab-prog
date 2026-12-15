@@ -1,0 +1,195 @@
+[
+  {
+    "id": "card-1",
+    "nome": "Cardápio Principal — Noite",
+    "descricao": "Hambúrgueres artesanais na brasa, porções crocantes e sobremesas da casa.",
+    "ativo": true,
+    "bannerPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320'><defs><linearGradient id='g1' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%232a2f4a'/><stop offset='55%25' stop-color='%23434c78'/><stop offset='100%25' stop-color='%23d97706'/></linearGradient></defs><rect width='1200' height='320' fill='url(%23g1)'/><circle cx='1040' cy='160' r='190' fill='%23f59e0b' fill-opacity='0.18'/><circle cx='940' cy='250' r='110' fill='%23ffffff' fill-opacity='0.08'/><g transform='translate(930,65) scale(1.5)'><path d='M24 52 C24 26 104 26 104 52 Z' fill='%23f59e0b'/><rect x='20' y='54' width='88' height='8' rx='4' fill='%2322c55e'/><rect x='24' y='64' width='80' height='14' rx='7' fill='%2378350f'/><polygon points='28,64 100,64 92,73 36,73' fill='%23facc15'/><rect x='24' y='80' width='80' height='16' rx='8' fill='%23f59e0b'/></g></svg>",
+    "categorias": [
+      {
+        "id": "vinculo-1",
+        "categoriaId": "cat-global-1",
+        "nome": "LANCHES",
+        "descricao": "Itens principais",
+        "prioridadeExibicao": 4,
+        "itens": [
+          {
+            "id": "item-1",
+            "produtoId": "prod-103",
+            "nomeProdutoEstoque": "Cachorro-Quente Prensado Completo",
+            "custoProducao": 6.2,
+            "nomeComercial": "Cachorro Quente da Casa",
+            "descricao": "Pão macio, duas salsichas, molho artesanal, milho, queijo maçaricado e batata palha.",
+            "preco": 15.0,
+            "tempoPreparo": 15,
+            "prioridadeExibicao": 3,
+            "disponivel": true,
+            "imagemPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23fef3c7'/><ellipse cx='60' cy='64' rx='42' ry='22' fill='%23d97706'/><rect x='20' y='54' width='80' height='14' rx='7' fill='%23b91c1c'/><path d='M26 61 Q36 55 46 61 T66 61 T86 61' stroke='%23facc15' stroke-width='4' fill='none' stroke-linecap='round'/></svg>"
+          },
+          {
+            "id": "item-2",
+            "produtoId": "prod-101",
+            "nomeProdutoEstoque": "Blend Bovino Artesanal 180g no Brioche",
+            "custoProducao": 9.6,
+            "nomeComercial": "X-Salada Clássico",
+            "descricao": "Pão brioche selado na manteiga, hambúrguer 180g, queijo prato, alface americana, tomate e maionese verde.",
+            "preco": 24.9,
+            "tempoPreparo": 20,
+            "prioridadeExibicao": 2,
+            "disponivel": true,
+            "imagemPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23ffedd5'/><path d='M24 52 C24 30 96 30 96 52 Z' fill='%23ea580c'/><rect x='22' y='53' width='76' height='7' rx='3' fill='%2316a34a'/><rect x='24' y='60' width='72' height='12' rx='6' fill='%2378350f'/><polygon points='28,60 92,60 86,67 34,67' fill='%23facc15'/><rect x='24' y='74' width='72' height='14' rx='7' fill='%23ea580c'/></svg>"
+          },
+          {
+            "id": "item-3",
+            "produtoId": "prod-102",
+            "nomeProdutoEstoque": "Duplo Smash Bacon & Cheddar",
+            "custoProducao": 12.4,
+            "nomeComercial": "X-Bacon Duplo Cheddar",
+            "descricao": "Dois smash burgers 90g, cheddar cremoso em dobro, fatias de bacon crocante e cebola caramelizada.",
+            "preco": 31.5,
+            "tempoPreparo": 22,
+            "prioridadeExibicao": 1,
+            "disponivel": false,
+            "imagemPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23fee2e2'/><path d='M24 50 C24 28 96 28 96 50 Z' fill='%23d97706'/><rect x='22' y='52' width='76' height='6' rx='3' fill='%23dc2626'/><rect x='24' y='59' width='72' height='10' rx='5' fill='%2378350f'/><rect x='26' y='69' width='68' height='5' fill='%23f59e0b'/><rect x='24' y='74' width='72' height='10' rx='5' fill='%2378350f'/><rect x='24' y='85' width='72' height='12' rx='6' fill='%23d97706'/></svg>"
+          }
+        ]
+      },
+      {
+        "id": "vinculo-2",
+        "categoriaId": "cat-global-2",
+        "nome": "APERITIVOS",
+        "descricao": "Porções para compartilhar",
+        "prioridadeExibicao": 3,
+        "itens": [
+          {
+            "id": "item-4",
+            "produtoId": "prod-104",
+            "nomeProdutoEstoque": "Batata Frita Rústica 400g",
+            "custoProducao": 7.5,
+            "nomeComercial": "Batata Frita Rústica",
+            "descricao": "Porção de 400g finalizada com páprica e alecrim, acompanha maionese temperada.",
+            "preco": 22.0,
+            "tempoPreparo": 12,
+            "prioridadeExibicao": 2,
+            "disponivel": true,
+            "imagemPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23fef9c3'/><rect x='40' y='26' width='9' height='46' rx='4' fill='%23eab308'/><rect x='52' y='20' width='9' height='52' rx='4' fill='%23f59e0b'/><rect x='64' y='24' width='9' height='48' rx='4' fill='%23eab308'/><rect x='76' y='30' width='8' height='42' rx='4' fill='%23ca8a04'/><polygon points='32,54 88,54 80,94 40,94' fill='%23dc2626'/></svg>"
+          },
+          {
+            "id": "item-5",
+            "produtoId": "prod-105",
+            "nomeProdutoEstoque": "Anéis de Cebola Empanados 300g",
+            "custoProducao": 6.8,
+            "nomeComercial": "Onion Rings Crocantes",
+            "descricao": "Anéis de cebola dourados e crocantes acompanhados de molho barbecue.",
+            "preco": 24.0,
+            "tempoPreparo": 14,
+            "prioridadeExibicao": 1,
+            "disponivel": true,
+            "imagemPreview": ""
+          }
+        ]
+      },
+      {
+        "id": "vinculo-3",
+        "categoriaId": "cat-global-3",
+        "nome": "DOCES / SOBREMESAS",
+        "descricao": "Fechamento perfeito",
+        "prioridadeExibicao": 2,
+        "itens": [
+          {
+            "id": "item-6",
+            "produtoId": "prod-106",
+            "nomeProdutoEstoque": "Brownie com Calda de Chocolate",
+            "custoProducao": 5.9,
+            "nomeComercial": "Brownie Quente Meio Amargo",
+            "descricao": "Servido morno com calda cremosa de chocolate 50% cacau.",
+            "preco": 16.5,
+            "tempoPreparo": 8,
+            "prioridadeExibicao": 1,
+            "disponivel": true,
+            "imagemPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23f3e8ff'/><rect x='30' y='48' width='60' height='38' rx='8' fill='%23451a03'/><circle cx='60' cy='44' r='16' fill='%23fef3c7'/><circle cx='60' cy='28' r='5' fill='%23dc2626'/></svg>"
+          }
+        ]
+      },
+      {
+        "id": "vinculo-4",
+        "categoriaId": "cat-global-4",
+        "nome": "BEBIDAS",
+        "descricao": "Refrigerantes e sucos naturais",
+        "prioridadeExibicao": 1,
+        "itens": [
+          {
+            "id": "item-7",
+            "produtoId": "prod-107",
+            "nomeProdutoEstoque": "Refrigerante Lata 350ml",
+            "custoProducao": 3.1,
+            "nomeComercial": "Refrigerante Lata 350ml",
+            "descricao": "Coca-Cola, Coca Zero ou Guaraná Antarctica bem gelado.",
+            "preco": 7.0,
+            "tempoPreparo": 2,
+            "prioridadeExibicao": 1,
+            "disponivel": true,
+            "imagemPreview": ""
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "card-2",
+    "nome": "Especial Happy Hour",
+    "descricao": "Porções selecionadas e bebidas geladas das 17h às 20h.",
+    "ativo": true,
+    "horariosFuncionamento": [
+      { "diaSemana": "THURSDAY", "horaAbertura": "17:00", "horaFechamento": "20:00" },
+      { "diaSemana": "FRIDAY", "horaAbertura": "17:00", "horaFechamento": "20:00" }
+    ],
+    "bannerPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='1200' height='320' viewBox='0 0 1200 320'><defs><linearGradient id='g2' x1='0%25' y1='0%25' x2='100%25' y2='100%25'><stop offset='0%25' stop-color='%231e293b'/><stop offset='60%25' stop-color='%239a3412'/><stop offset='100%25' stop-color='%23f59e0b'/></linearGradient></defs><rect width='1200' height='320' fill='url(%23g2)'/><circle cx='1010' cy='150' r='175' fill='%23facc15' fill-opacity='0.16'/><g transform='translate(940,55) scale(1.45)'><rect x='40' y='26' width='9' height='46' rx='4' fill='%23eab308'/><rect x='52' y='20' width='9' height='52' rx='4' fill='%23f59e0b'/><rect x='64' y='24' width='9' height='48' rx='4' fill='%23eab308'/><polygon points='32,54 88,54 80,98 40,98' fill='%23dc2626'/></g></svg>",
+    "categorias": [
+      {
+        "id": "vinculo-5",
+        "categoriaId": "cat-global-2",
+        "nome": "APERITIVOS",
+        "descricao": "Porções para compartilhar",
+        "prioridadeExibicao": 2,
+        "itens": [
+          {
+            "id": "item-8",
+            "produtoId": "prod-104",
+            "nomeProdutoEstoque": "Batata Frita Rústica 400g",
+            "custoProducao": 7.5,
+            "nomeComercial": "Batata Happy Hour (Preço Promocional)",
+            "descricao": "Porção de 400g com páprica defumada e maionese da casa.",
+            "preco": 17.9,
+            "tempoPreparo": 12,
+            "prioridadeExibicao": 1,
+            "disponivel": true,
+            "imagemPreview": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'><rect width='120' height='120' rx='16' fill='%23fef9c3'/><rect x='40' y='26' width='9' height='46' rx='4' fill='%23eab308'/><rect x='52' y='20' width='9' height='52' rx='4' fill='%23f59e0b'/><rect x='64' y='24' width='9' height='48' rx='4' fill='%23eab308'/><polygon points='32,54 88,54 80,94 40,94' fill='%23dc2626'/></svg>"
+          }
+        ]
+      },
+      {
+        "id": "vinculo-6",
+        "categoriaId": "cat-global-4",
+        "nome": "BEBIDAS",
+        "descricao": "Refrigerantes e sucos naturais",
+        "prioridadeExibicao": 1,
+        "itens": [
+          {
+            "id": "item-9",
+            "produtoId": "prod-108",
+            "nomeProdutoEstoque": "Suco Natural de Laranja 500ml",
+            "custoProducao": 4.2,
+            "nomeComercial": "Jarra Individual de Laranja 500ml",
+            "descricao": "Suco natural espremido na hora.",
+            "preco": 9.9,
+            "tempoPreparo": 5,
+            "prioridadeExibicao": 1,
+            "disponivel": true,
+            "imagemPreview": ""
+          }
+        ]
+      }
+    ]
+  }
+]

@@ -1,8 +1,9 @@
 package com.example.demo.restaurant.internal.service;
 
 import com.example.demo.common.ImageStorageService;
+import com.example.demo.common.ItemHorarioFuncionamentoDto;
 import com.example.demo.restaurant.internal.dto.AtualizarRestauranteRequest;
-import com.example.demo.restaurant.internal.dto.CriarHorarioFuncionamentoRequest;
+import com.example.demo.restaurant.internal.dto.AtualizarHorarioFuncionamentoRequest;
 import com.example.demo.restaurant.internal.dto.CriarRestauranteRequest;
 import com.example.demo.restaurant.internal.entity.HorarioFuncionamentoEntity;
 import com.example.demo.restaurant.internal.entity.OverrideFuncionamento;
@@ -74,26 +75,41 @@ public class RestauranteService {
             throw new RestauranteJaCadastradoException("Já existe um restaurante cadastrado com o mesmo nome.");
         }
 
-        restaurante.setNome(request.nome());
-        restaurante.setDescricao(request.descricao());
-        restaurante.setTelefone(request.telefone());
+        if (request.nome() != null && !request.nome().isBlank())
+            restaurante.setNome(request.nome());
+
+        if (request.descricao() != null && !request.descricao().isBlank())
+            restaurante.setDescricao(request.descricao());
+
+        if (request.telefone() != null && !request.telefone().isBlank())
+            restaurante.setTelefone(request.telefone());
+
+
         restaurante.setValorMinimoPedido(
                 request.valorMinimoPedido() != null ? request.valorMinimoPedido() : BigDecimal.ZERO
         );
-        restaurante.setEndereco(request.endereco().toEmbeddable());
-        restaurante.setLogoUrl(storageService.armazenar(logo, ImageStorageService.TipoImagem.LOGO_RESTAURANTE));
-        restaurante.setBannerUrl(storageService.armazenar(banner, ImageStorageService.TipoImagem.BANNER_RESTAURANTE));
+
+        if (request.endereco() != null)
+            restaurante.setEndereco(request.endereco().toEmbeddable());
+
+        var horarios = request.horariosFuncionamento();
+        if (horarios != null && !horarios.isEmpty())
+            atualizarHorarios(restaurante, horarios);
+
+        if (logo != null && !logo.isEmpty())
+            restaurante.setLogoUrl(storageService.armazenar(logo, ImageStorageService.TipoImagem.LOGO_RESTAURANTE));
+
+        if (banner != null && !banner.isEmpty())
+            restaurante.setBannerUrl(storageService.armazenar(banner, ImageStorageService.TipoImagem.BANNER_RESTAURANTE));
+
 
         return restauranteRepository.save(restaurante);
     }
 
     @Transactional
-    public void atualizarHorariosFuncionamento(UUID restauranteId, CriarHorarioFuncionamentoRequest dto){
+    public void atualizarHorariosFuncionamento(UUID restauranteId, AtualizarHorarioFuncionamentoRequest dto){
         RestauranteEntity restaurante = consultaRestauranteSeValido(restauranteId);
-        List<HorarioFuncionamentoEntity> horariosFuncionamento = dto.horarios().stream().map(
-                item -> item.toEntity(restaurante)
-        ).toList();
-        restaurante.atualizarHorarios(horariosFuncionamento);
+        atualizarHorarios(restaurante, dto.horarios());
     }
 
     @Transactional(readOnly = true)
@@ -208,6 +224,16 @@ public class RestauranteService {
             throw new RestauranteNaoEncontradoException("Nao foi encontrado um restaurante com esse id");
         }
         return restauranteOpt.get();
+    }
+
+    public void atualizarHorarios(RestauranteEntity restaurante, List<ItemHorarioFuncionamentoDto> horarios){
+        List<HorarioFuncionamentoEntity> horariosFuncionamento = horarios
+                .stream()
+                .map(
+                        item -> item.toEntity(restaurante)
+                ).toList();
+
+        restaurante.atualizarHorarios(horariosFuncionamento);
     }
 }
 

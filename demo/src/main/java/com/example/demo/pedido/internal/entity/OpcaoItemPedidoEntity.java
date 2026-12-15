@@ -13,9 +13,8 @@ import java.util.UUID;
  * Classe de associação entre ItemPedido e OpcaoItem
  * Representa uma opção/adicional de um item em um pedido.
  */
-
 @Entity
-@Table(name="opcao_item_pedido")
+@Table(name = "opcao_item_pedido")
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class OpcaoItemPedidoEntity {
@@ -36,14 +35,25 @@ public class OpcaoItemPedidoEntity {
     /**
      * Snapshot da opção escolhida, para evitar corrupção no histórico
      */
-
     @Column(name = "preco_opcao", nullable = false, precision = 10, scale = 2)
     private BigDecimal precoOpcao;
 
-    @Column(name = "nome_opcao", nullable = false)
+    @Column(name = "nome_opcao", nullable = false, length = 100)
     private String nomeOpcao;
 
-    public OpcaoItemPedidoEntity(UUID opcaoItemId, String nomeOpcao, BigDecimal precoOpcao, int quantidadeOpcao){
+    public OpcaoItemPedidoEntity(UUID opcaoItemId, String nomeOpcao, BigDecimal precoOpcao, int quantidadeOpcao) {
+        if (opcaoItemId == null) {
+            throw new IllegalArgumentException("ID da opção é obrigatório.");
+        }
+        if (nomeOpcao == null || nomeOpcao.isBlank()) {
+            throw new IllegalArgumentException("Nome da opção é obrigatório.");
+        }
+        if (precoOpcao == null || precoOpcao.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Preço não pode ser negativo.");
+        }
+        if (quantidadeOpcao <= 0) {
+            throw new IllegalArgumentException("Quantidade deve ser positiva.");
+        }
         this.opcaoItemId = opcaoItemId;
         this.nomeOpcao = nomeOpcao;
         this.precoOpcao = precoOpcao;
@@ -55,8 +65,7 @@ public class OpcaoItemPedidoEntity {
     }
 
     /**
-     * subTotalItem = qtdOpcao * precoOpcao
-     * @return subTotal do Item no pedido
+     * subTotalOpcao = qtdOpcao * precoOpcao
      */
     public BigDecimal calcularSubtotal() {
         return this.precoOpcao.multiply(BigDecimal.valueOf(this.quantidadeOpcao));
@@ -66,15 +75,21 @@ public class OpcaoItemPedidoEntity {
     public boolean equals(Object o) {
         if (o == null || getClass() != o.getClass()) return false;
         OpcaoItemPedidoEntity that = (OpcaoItemPedidoEntity) o;
-        return Objects.equals(itemPedido, that.itemPedido)
-                && Objects.equals(opcaoItemId, that.opcaoItemId)
-                && Objects.equals(precoOpcao, that.precoOpcao)
+        return Objects.equals(opcaoItemId, that.opcaoItemId)
+                && (precoOpcao != null && that.precoOpcao != null
+                    ? precoOpcao.compareTo(that.precoOpcao) == 0
+                    : Objects.equals(precoOpcao, that.precoOpcao))
                 && Objects.equals(quantidadeOpcao, that.quantidadeOpcao)
                 && Objects.equals(nomeOpcao, that.nomeOpcao);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(itemPedido, opcaoItemId, precoOpcao, quantidadeOpcao, nomeOpcao);
+        return Objects.hash(
+                opcaoItemId,
+                precoOpcao != null ? precoOpcao.stripTrailingZeros() : null,
+                quantidadeOpcao,
+                nomeOpcao
+        );
     }
 }

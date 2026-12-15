@@ -5,6 +5,7 @@ import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.GrupoOpcaoEntity;
 import com.example.demo.cardapio.internal.entity.ItemCardapioEntity;
 import com.example.demo.cardapio.internal.entity.OpcaoItemEntity;
+import com.example.demo.common.HorarioFuncionamentoResponseDto;
 //import com.example.demo.common.StorageUrlResolver;
 
 import java.math.BigDecimal;
@@ -22,6 +23,7 @@ public record CardapioVitrineResponseDto(
         String nome,
         String descricao,
         String bannerUri,
+        List<HorarioFuncionamentoResponseDto> horariosFuncionamento,
         List<CategoriaVitrineDto> categorias
 ) {
     public record CategoriaVitrineDto(
@@ -119,6 +121,16 @@ public record CardapioVitrineResponseDto(
     }
 
     public static CardapioVitrineResponseDto fromEntity(CardapioEntity entity) {
+        List<HorarioFuncionamentoResponseDto> horariosDto = entity.getHorariosFuncionamento() != null
+                ? entity.getHorariosFuncionamento().stream()
+                        .map(h -> new HorarioFuncionamentoResponseDto(
+                                h.getDiaSemana(),
+                                h.getHoraAbertura(),
+                                h.getHoraFechamento()
+                        ))
+                        .toList()
+                : List.of();
+
         List<CategoriaVitrineDto> categoriasAtivasDto = entity.getCategorias() != null
                 ? entity.getCategorias().stream()
                         .filter(cardapioCategoria -> Boolean.TRUE.equals(cardapioCategoria.getAtivo()))
@@ -132,6 +144,7 @@ public record CardapioVitrineResponseDto(
                 entity.getNome(),
                 entity.getDescricao(),
                 entity.getBannerUri(),
+                horariosDto,
                 categoriasAtivasDto
         );
     }

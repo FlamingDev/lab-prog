@@ -1,5 +1,7 @@
 package com.example.demo.restaurant.internal.dto;
 
+import com.example.demo.common.HorarioFuncionamentoValido;
+import com.example.demo.common.ItemHorarioFuncionamentoDto;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -8,6 +10,7 @@ import jakarta.validation.constraints.PositiveOrZero;
 import jakarta.validation.constraints.Size;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record AtualizarRestauranteRequest(
 
@@ -27,6 +30,9 @@ public record AtualizarRestauranteRequest(
 
         @NotNull(message = "O endereço é obrigatório")
         @Valid
-        CriarRestauranteRequest.EnderecoRequestDto endereco
+        CriarRestauranteRequest.EnderecoRequestDto endereco,
+
+        @HorarioFuncionamentoValido
+        List<@Valid ItemHorarioFuncionamentoDto> horariosFuncionamento
 ) {
 }
