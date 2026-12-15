@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import { useParams } from 'react-router-dom';
-import { BookOpen, Info, PanelLeft, Pencil, Plus, Search } from 'lucide-react';
+import { BookOpen, Info, Pencil, Plus, Search } from 'lucide-react';
 import { Button, Toast } from '@/components/ui';
-import { BarraLateralEstoque } from '@/modules/estoque/components/BarraLateralEstoque/BarraLateralEstoque';
 import { CartaoCategoriaCardapio } from '@/modules/cardapio/components/CartaoCategoriaCardapio/CartaoCategoriaCardapio';
 import { ModalCardapio } from '@/modules/cardapio/components/ModalCardapio/ModalCardapio';
 import { ModalCategoria } from '@/modules/cardapio/components/ModalCategoria/ModalCategoria';
@@ -11,30 +9,22 @@ import {
   CARDAPIOS_INICIAIS_MOCK,
   CATEGORIAS_RESTAURANTE_MOCK,
   PRODUTOS_ESTOQUE_MOCK,
-  RESTAURANTE_MOCK,
   gerarIdLocal,
   recalcularPrioridades,
   reordenarComPrioridade,
 } from '@/modules/cardapio/mocks/cardapioMock';
-import '@/modules/estoque/pages/PaginaEstoque/PaginaEstoque.css';
 import './PaginaCardapio.css';
 
 /**
  * Página de gerenciamento de Cardápios do restaurante.
- * Permite alternar entre múltiplos cardápios, cadastrar novos cardápios com banner,
- * organizar categorias por drag-and-drop (recalculando prioridadeExibicao internamente)
- * e cadastrar itens vinculados aos produtos do estoque.
+ * Renderizada dentro de LayoutPainelRestaurante (sem recarregar restaurante ou recriar sidebar).
  */
 export function PaginaCardapio() {
-  const { restauranteId } = useParams();
-
-  const [sidebarRecolhida, setSidebarRecolhida] = useState(true);
   const [termoBusca, setTermoBusca] = useState('');
   const [mensagemToast, setMensagemToast] = useState('');
 
-  // TODO (Backend): Substituir os mocks abaixo por chamadas reais no useEffect:
-  // 1. Buscar restaurante (restauranteId), lista de cardápios, categorias globais do restaurante e produtos do estoque.
-  const [restaurante] = useState(RESTAURANTE_MOCK);
+  // TODO (Backend): Substituir os mocks abaixo por chamadas reais no useEffect
+  // usando `const { restaurante } = usePainelRestaurante()`.
   const [produtosEstoque] = useState(PRODUTOS_ESTOQUE_MOCK);
   const [categoriasRestaurante, setCategoriasRestaurante] = useState(
     CATEGORIAS_RESTAURANTE_MOCK
@@ -44,14 +34,12 @@ export function PaginaCardapio() {
     CARDAPIOS_INICIAIS_MOCK[0]?.id || null
   );
 
-  // Controla quais categorias estão expandidas na visualização
   const [idsExpandidos, setIdsExpandidos] = useState(() => ({
     [CARDAPIOS_INICIAIS_MOCK[0]?.categorias?.[0]?.id]: true,
   }));
 
   const [indiceArrastado, setIndiceArrastado] = useState(null);
 
-  // Estados dos modais (Cardápio, Categoria e Item)
   const [modalCardapioAberto, setModalCardapioAberto] = useState(false);
   const [cardapioEmEdicao, setCardapioEmEdicao] = useState(null);
 
@@ -62,7 +50,6 @@ export function PaginaCardapio() {
   const [categoriaAlvoItem, setCategoriaAlvoItem] = useState(null);
   const [itemEmEdicao, setItemEmEdicao] = useState(null);
 
-  // Cardápio atualmente selecionado pelo usuário
   const cardapioAtual = useMemo(
     () => cardapios.find((c) => c.id === cardapioSelecionadoId) || null,
     [cardapios, cardapioSelecionadoId]
@@ -70,7 +57,6 @@ export function PaginaCardapio() {
 
   const categoriasDoCardapio = cardapioAtual?.categorias || [];
 
-  // Categorias globais do restaurante que ainda não estão vinculadas ao cardápio atual
   const categoriasReutilizaveis = useMemo(() => {
     const idsJaVinculados = new Set(
       categoriasDoCardapio.map((c) => c.categoriaId)
@@ -88,7 +74,6 @@ export function PaginaCardapio() {
 
   const buscaAtiva = termoBusca.trim().length > 0;
 
-  // Helper para atualizar apenas as categorias do cardápio selecionado
   function atualizarCategoriasDoCardapioAtual(transformador) {
     if (!cardapioAtual) return;
     setCardapios((lista) =>
@@ -118,7 +103,6 @@ export function PaginaCardapio() {
 
   function salvarCardapio(dadosCardapio) {
     if (cardapioEmEdicao) {
-      // TODO (Backend): PUT /api/restaurantes/{restauranteId}/cardapios/{cardapioId} (multipart/form-data com bannerArquivo)
       setCardapios((lista) =>
         lista.map((c) =>
           c.id === cardapioEmEdicao.id ? { ...c, ...dadosCardapio } : c
@@ -126,7 +110,6 @@ export function PaginaCardapio() {
       );
       setMensagemToast('Cardápio atualizado');
     } else {
-      // TODO (Backend): POST /api/restaurantes/{restauranteId}/cardapios (multipart/form-data com dados + bannerArquivo)
       const novoCardapio = {
         id: gerarIdLocal('card'),
         ...dadosCardapio,
@@ -139,9 +122,8 @@ export function PaginaCardapio() {
     }
   }
 
-  // ==================== DRAG AND DROP (ATUALIZA prioridadeExibicao INTERNAMENTE) ====================
+  // ==================== DRAG AND DROP ====================
   function aoSoltarCategoria(indiceDestino) {
-    // TODO (Backend): Persistir nova ordem (prioridadeExibicao) das categorias
     atualizarCategoriasDoCardapioAtual((lista) =>
       reordenarComPrioridade(lista, indiceArrastado, indiceDestino)
     );
@@ -151,7 +133,6 @@ export function PaginaCardapio() {
   // ==================== AÇÕES DE CATEGORIA ====================
   function salvarCategoria(dados) {
     if (categoriaEmEdicao) {
-      // TODO (Backend): PUT /api/restaurantes/{restauranteId}/categorias/{categoriaId}
       setCategoriasRestaurante((lista) =>
         lista.map((cat) =>
           cat.id === categoriaEmEdicao.categoriaId
@@ -173,10 +154,8 @@ export function PaginaCardapio() {
       return;
     }
 
-    // Se for uma categoria inédita, salva também no catálogo global do restaurante
     let idCategoriaGlobal = dados.categoriaExistenteId;
     if (!idCategoriaGlobal) {
-      // TODO (Backend): POST /api/restaurantes/{restauranteId}/categorias
       idCategoriaGlobal = gerarIdLocal('cat-global');
       setCategoriasRestaurante((lista) => [
         ...lista,
@@ -184,7 +163,6 @@ export function PaginaCardapio() {
       ]);
     }
 
-    // TODO (Backend): POST /api/restaurantes/{restauranteId}/cardapios/{cardapioId}/categorias
     const novoVinculo = {
       id: gerarIdLocal('vinculo'),
       categoriaId: idCategoriaGlobal,
@@ -210,7 +188,6 @@ export function PaginaCardapio() {
       return;
     }
 
-    // TODO (Backend): DELETE /api/restaurantes/{restauranteId}/cardapios/{cardapioId}/categorias/{categoriaId}
     atualizarCategoriasDoCardapioAtual((lista) =>
       recalcularPrioridades(
         lista.filter((cat) => cat.id !== categoriaVinculada.id)
@@ -223,7 +200,6 @@ export function PaginaCardapio() {
     if (!categoriaAlvoItem) return;
 
     if (itemEmEdicao) {
-      // TODO (Backend): Atualizar ItemCardapio no backend (multipart/form-data com imagemArquivo)
       atualizarCategoriasDoCardapioAtual((lista) =>
         lista.map((cat) =>
           cat.id !== categoriaAlvoItem.id
@@ -238,7 +214,6 @@ export function PaginaCardapio() {
       );
       setMensagemToast('Item atualizado');
     } else {
-      // TODO (Backend): Criar ItemCardapio associando produtoId à categoria do cardápio (multipart/form-data)
       const novoItem = {
         id: gerarIdLocal('item'),
         disponivel: true,
@@ -261,7 +236,6 @@ export function PaginaCardapio() {
   }
 
   function reordenarItensDaCategoria(vinculoId, origem, destino) {
-    // TODO (Backend): Persistir nova ordem (prioridadeExibicao) dos itens desta categoria
     atualizarCategoriasDoCardapioAtual((lista) =>
       lista.map((cat) =>
         cat.id === vinculoId
@@ -272,7 +246,6 @@ export function PaginaCardapio() {
   }
 
   function alternarDisponibilidadeItem(vinculoCategoriaId, itemId) {
-    // TODO (Backend): PATCH disponibilidade (disponivel: true/false) do item no backend
     atualizarCategoriasDoCardapioAtual((lista) =>
       lista.map((cat) =>
         cat.id !== vinculoCategoriaId
@@ -290,11 +263,12 @@ export function PaginaCardapio() {
   }
 
   function removerItem(vinculoCategoriaId, item) {
-    if (!window.confirm(`Remover o item "${item.nomeComercial}" da categoria?`)) {
+    if (
+      !window.confirm(`Remover o item "${item.nomeComercial}" da categoria?`)
+    ) {
       return;
     }
 
-    // TODO (Backend): DELETE do ItemCardapio no backend
     atualizarCategoriasDoCardapioAtual((lista) =>
       lista.map((cat) =>
         cat.id !== vinculoCategoriaId
@@ -310,230 +284,197 @@ export function PaginaCardapio() {
   }
 
   return (
-    <div className="pagina-estoque">
-      <BarraLateralEstoque
-        restauranteId={restauranteId || restaurante.id}
-        nomeRestaurante={restaurante.nome}
-        logoRestaurante={restaurante.logoUrl}
-        abaAtiva="cardapio"
-        recolhida={sidebarRecolhida}
-        aoMudarRecolhida={setSidebarRecolhida}
-      />
+    <>
+      <div className="pagina-estoque__cabecalho">
+        <div>
+          <h1 className="pagina-estoque__titulo">Cardápios</h1>
+          <p className="pagina-estoque__subtitulo">
+            Selecione um cardápio registrado para gerenciar suas categorias e
+            itens ou cadastre um novo cardápio
+          </p>
+        </div>
 
-      <div className="pagina-estoque__area-principal">
-        <header className="pagina-estoque__topbar">
-          <button
-            type="button"
-            className="pagina-estoque__btn-sidebar"
-            onClick={() => setSidebarRecolhida((v) => !v)}
-            aria-label="Alternar menu lateral"
-          >
-            <PanelLeft size={18} />
-          </button>
-          <span className="pagina-estoque__topbar-titulo">Cardápios</span>
-        </header>
+        <Button type="button" variant="primario" onClick={abrirNovoCardapio}>
+          <Plus size={16} />
+          <span>Novo cardápio</span>
+        </Button>
+      </div>
 
-        <main className="pagina-estoque__conteudo">
-          <div className="pagina-estoque__cabecalho">
-            <div>
-              <h1 className="pagina-estoque__titulo">Cardápios</h1>
-              <p className="pagina-estoque__subtitulo">
-                Selecione um cardápio registrado para gerenciar suas categorias e
-                itens ou cadastre um novo cardápio
-              </p>
+      {/* Seletor dos Cardápios Registrados */}
+      <section
+        className="cardapios-seletor"
+        aria-label="Cardápios registrados"
+      >
+        {cardapios.map((card) => {
+          const selecionado = card.id === cardapioAtual?.id;
+          const qtdCategorias = card.categorias?.length || 0;
+
+          return (
+            <button
+              key={card.id}
+              type="button"
+              className={`cardapios-seletor__item ${
+                selecionado ? 'cardapios-seletor__item--ativo' : ''
+              }`.trim()}
+              onClick={() => {
+                setCardapioSelecionadoId(card.id);
+                setTermoBusca('');
+              }}
+            >
+              <div className="cardapios-seletor__topo">
+                <BookOpen size={16} />
+                <span
+                  className={`cardapio-status-badge ${
+                    card.ativo
+                      ? 'cardapio-status-badge--ativo'
+                      : 'cardapio-status-badge--inativo'
+                  }`}
+                >
+                  {!card.ativo
+                    ? 'Pausado'
+                    : card.horariosFuncionamento?.length > 0
+                    ? 'Horário específico'
+                    : 'Sempre disponível'}
+                </span>
+              </div>
+              <strong className="cardapios-seletor__nome">{card.nome}</strong>
+              <span className="cardapios-seletor__meta">
+                {qtdCategorias}{' '}
+                {qtdCategorias === 1 ? 'categoria' : 'categorias'}
+              </span>
+            </button>
+          );
+        })}
+      </section>
+
+      {/* Visualização do Cardápio Selecionado: Banner + Categorias + Itens */}
+      {cardapioAtual && (
+        <>
+          <section className="cardapio-banner">
+            {cardapioAtual.bannerPreview ? (
+              <img
+                src={cardapioAtual.bannerPreview}
+                alt={`Banner de ${cardapioAtual.nome}`}
+                className="cardapio-banner__img"
+              />
+            ) : (
+              <div className="cardapio-banner__placeholder" />
+            )}
+
+            <div className="cardapio-banner__overlay">
+              <div className="cardapio-banner__textos">
+                <span
+                  className={`cardapio-status-badge ${
+                    cardapioAtual.ativo
+                      ? 'cardapio-status-badge--ativo'
+                      : 'cardapio-status-badge--inativo'
+                  }`}
+                >
+                  {!cardapioAtual.ativo
+                    ? 'Cardápio Pausado'
+                    : cardapioAtual.horariosFuncionamento?.length > 0
+                    ? 'Disponível em horários específicos'
+                    : 'Sempre disponível'}
+                </span>
+                <h2 className="cardapio-banner__titulo">
+                  {cardapioAtual.nome}
+                </h2>
+                {cardapioAtual.descricao && (
+                  <p className="cardapio-banner__descricao">
+                    {cardapioAtual.descricao}
+                  </p>
+                )}
+              </div>
+
+              <button
+                type="button"
+                className="cardapio-banner__btn-editar"
+                onClick={abrirEditarCardapio}
+              >
+                <Pencil size={14} />
+                <span>Editar cardápio</span>
+              </button>
+            </div>
+          </section>
+
+          <div className="cardapio-toolbar">
+            <div className="cardapio-toolbar__busca">
+              <Search size={16} className="cardapio-toolbar__busca-icone" />
+              <input
+                type="text"
+                className="cardapio-toolbar__busca-input"
+                placeholder="Pesquisar categorias neste cardápio..."
+                value={termoBusca}
+                onChange={(e) => setTermoBusca(e.target.value)}
+              />
             </div>
 
-            <Button type="button" variant="primario" onClick={abrirNovoCardapio}>
+            <Button
+              type="button"
+              variant="primario"
+              onClick={() => {
+                setCategoriaEmEdicao(null);
+                setModalCategoriaAberto(true);
+              }}
+            >
               <Plus size={16} />
-              <span>Novo cardápio</span>
+              <span>Nova categoria</span>
             </Button>
           </div>
 
-          {/* Seletor dos Cardápios Registrados */}
-          <section
-            className="cardapios-seletor"
-            aria-label="Cardápios registrados"
-          >
-            {cardapios.map((card) => {
-              const selecionado = card.id === cardapioAtual?.id;
-              const qtdCategorias = card.categorias?.length || 0;
+          <div className="cardapio-aviso-ordem" role="note">
+            <Info size={17} className="cardapio-aviso-ordem__icone" />
+            <p>
+              <strong>Ordem no cardápio:</strong> arraste e solte tanto as
+              categorias quanto os itens pelo ícone <strong>⋮⋮</strong> com o
+              mouse para definir a ordem em que aparecerão para os clientes.
+            </p>
+          </div>
 
-              return (
-                <button
-                  key={card.id}
-                  type="button"
-                  className={`cardapios-seletor__item ${
-                    selecionado ? 'cardapios-seletor__item--ativo' : ''
-                  }`.trim()}
-                  onClick={() => {
-                    setCardapioSelecionadoId(card.id);
-                    setTermoBusca('');
+          {categoriasFiltradas.length === 0 ? (
+            <div className="cardapio-vazio">
+              {buscaAtiva
+                ? `Nenhuma categoria encontrada para "${termoBusca}".`
+                : 'Nenhuma categoria vinculada a este cardápio. Clique em "+ Nova categoria" para começar.'}
+            </div>
+          ) : (
+            <div className="cardapio-lista-categorias">
+              {categoriasFiltradas.map((categoria, indice) => (
+                <CartaoCategoriaCardapio
+                  key={categoria.id}
+                  categoria={categoria}
+                  expandida={Boolean(idsExpandidos[categoria.id])}
+                  estaArrastando={indiceArrastado === indice}
+                  arrasteDesabilitado={buscaAtiva}
+                  aoAlternarExpansao={alternarExpansaoCategoria}
+                  aoIniciarArraste={() => setIndiceArrastado(indice)}
+                  aoPassarPorCima={(e) => e.preventDefault()}
+                  aoSoltar={() => aoSoltarCategoria(indice)}
+                  aoFinalizarArraste={() => setIndiceArrastado(null)}
+                  aoAdicionarItem={(cat) => {
+                    setCategoriaAlvoItem(cat);
+                    setItemEmEdicao(null);
+                    setModalItemAberto(true);
                   }}
-                >
-                  <div className="cardapios-seletor__topo">
-                    <BookOpen size={16} />
-                    <span
-                      className={`cardapio-status-badge ${
-                        card.ativo
-                          ? 'cardapio-status-badge--ativo'
-                          : 'cardapio-status-badge--inativo'
-                      }`}
-                    >
-                      {!card.ativo
-                        ? 'Pausado'
-                        : card.horariosFuncionamento?.length > 0
-                        ? 'Horário específico'
-                        : 'Sempre disponível'}
-                    </span>
-                  </div>
-                  <strong className="cardapios-seletor__nome">
-                    {card.nome}
-                  </strong>
-                  <span className="cardapios-seletor__meta">
-                    {qtdCategorias}{' '}
-                    {qtdCategorias === 1 ? 'categoria' : 'categorias'}
-                  </span>
-                </button>
-              );
-            })}
-          </section>
-
-          {/* Visualização do Cardápio Selecionado: Banner + Categorias + Itens */}
-          {cardapioAtual && (
-            <>
-              <section className="cardapio-banner">
-                {cardapioAtual.bannerPreview ? (
-                  <img
-                    src={cardapioAtual.bannerPreview}
-                    alt={`Banner de ${cardapioAtual.nome}`}
-                    className="cardapio-banner__img"
-                  />
-                ) : (
-                  <div className="cardapio-banner__placeholder" />
-                )}
-
-                <div className="cardapio-banner__overlay">
-                  <div className="cardapio-banner__textos">
-                    <span
-                      className={`cardapio-status-badge ${
-                        cardapioAtual.ativo
-                          ? 'cardapio-status-badge--ativo'
-                          : 'cardapio-status-badge--inativo'
-                      }`}
-                    >
-                      {!cardapioAtual.ativo
-                        ? 'Cardápio Pausado'
-                        : cardapioAtual.horariosFuncionamento?.length > 0
-                        ? 'Disponível em horários específicos'
-                        : 'Sempre disponível'}
-                    </span>
-                    <h2 className="cardapio-banner__titulo">
-                      {cardapioAtual.nome}
-                    </h2>
-                    {cardapioAtual.descricao && (
-                      <p className="cardapio-banner__descricao">
-                        {cardapioAtual.descricao}
-                      </p>
-                    )}
-                  </div>
-
-                  <button
-                    type="button"
-                    className="cardapio-banner__btn-editar"
-                    onClick={abrirEditarCardapio}
-                  >
-                    <Pencil size={14} />
-                    <span>Editar cardápio</span>
-                  </button>
-                </div>
-              </section>
-
-              {/* Barra de pesquisa de categorias + Ação de nova categoria */}
-              <div className="cardapio-toolbar">
-                <div className="cardapio-toolbar__busca">
-                  <Search size={16} className="cardapio-toolbar__busca-icone" />
-                  <input
-                    type="text"
-                    className="cardapio-toolbar__busca-input"
-                    placeholder="Pesquisar categorias neste cardápio..."
-                    value={termoBusca}
-                    onChange={(e) => setTermoBusca(e.target.value)}
-                  />
-                </div>
-
-                <Button
-                  type="button"
-                  variant="primario"
-                  onClick={() => {
-                    setCategoriaEmEdicao(null);
+                  aoEditarCategoria={(cat) => {
+                    setCategoriaEmEdicao(cat);
                     setModalCategoriaAberto(true);
                   }}
-                >
-                  <Plus size={16} />
-                  <span>Nova categoria</span>
-                </Button>
-              </div>
-
-              {/* Instrução sobre drag-and-drop de categorias e itens */}
-              <div className="cardapio-aviso-ordem" role="note">
-                <Info size={17} className="cardapio-aviso-ordem__icone" />
-                <p>
-                  <strong>Ordem no cardápio:</strong> arraste e solte tanto as
-                  categorias quanto os itens pelo ícone <strong>⋮⋮</strong> com
-                  o mouse para definir a ordem em que aparecerão para os
-                  clientes.
-                </p>
-              </div>
-
-              {/* Lista de categorias do cardápio selecionado */}
-              {categoriasFiltradas.length === 0 ? (
-                <div className="cardapio-vazio">
-                  {buscaAtiva
-                    ? `Nenhuma categoria encontrada para "${termoBusca}".`
-                    : 'Nenhuma categoria vinculada a este cardápio. Clique em "+ Nova categoria" para começar.'}
-                </div>
-              ) : (
-                <div className="cardapio-lista-categorias">
-                  {categoriasFiltradas.map((categoria, indice) => (
-                    <CartaoCategoriaCardapio
-                      key={categoria.id}
-                      categoria={categoria}
-                      expandida={Boolean(idsExpandidos[categoria.id])}
-                      estaArrastando={indiceArrastado === indice}
-                      arrasteDesabilitado={buscaAtiva}
-                      aoAlternarExpansao={alternarExpansaoCategoria}
-                      aoIniciarArraste={() => setIndiceArrastado(indice)}
-                      aoPassarPorCima={(e) => e.preventDefault()}
-                      aoSoltar={() => aoSoltarCategoria(indice)}
-                      aoFinalizarArraste={() => setIndiceArrastado(null)}
-                      aoAdicionarItem={(cat) => {
-                        setCategoriaAlvoItem(cat);
-                        setItemEmEdicao(null);
-                        setModalItemAberto(true);
-                      }}
-                      aoEditarCategoria={(cat) => {
-                        setCategoriaEmEdicao(cat);
-                        setModalCategoriaAberto(true);
-                      }}
-                      aoRemoverCategoria={removerCategoria}
-                      aoEditarItem={(cat, item) => {
-                        setCategoriaAlvoItem(cat);
-                        setItemEmEdicao(item);
-                        setModalItemAberto(true);
-                      }}
-                      aoRemoverItem={removerItem}
-                      aoAlternarDisponibilidadeItem={
-                        alternarDisponibilidadeItem
-                      }
-                      aoReordenarItens={reordenarItensDaCategoria}
-                    />
-                  ))}
-                </div>
-              )}
-            </>
+                  aoRemoverCategoria={removerCategoria}
+                  aoEditarItem={(cat, item) => {
+                    setCategoriaAlvoItem(cat);
+                    setItemEmEdicao(item);
+                    setModalItemAberto(true);
+                  }}
+                  aoRemoverItem={removerItem}
+                  aoAlternarDisponibilidadeItem={alternarDisponibilidadeItem}
+                  aoReordenarItens={reordenarItensDaCategoria}
+                />
+              ))}
+            </div>
           )}
-        </main>
-      </div>
+        </>
+      )}
 
       <ModalCardapio
         aberto={modalCardapioAberto}
@@ -566,6 +507,6 @@ export function PaginaCardapio() {
         duracaoMs={1500}
         aoFechar={() => setMensagemToast('')}
       />
-    </div>
+    </>
   );
 }

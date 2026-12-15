@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { PaginaLogin } from '@/modules/autenticacao/pages/PaginaLogin/PaginaLogin';
 import { PaginaCardapio } from '@/modules/cardapio/pages/PaginaCardapio/PaginaCardapio';
 import { PaginaEstoque } from '@/modules/estoque/pages/PaginaEstoque/PaginaEstoque';
+import { LayoutPainelRestaurante } from '@/modules/restaurante/components/LayoutPainelRestaurante/LayoutPainelRestaurante';
 import { PaginaEditarRestaurante } from '@/modules/restaurante/pages/PaginaEditarRestaurante/PaginaEditarRestaurante';
 import { PaginaHorariosFuncionamento } from '@/modules/restaurante/pages/PaginaHorariosFuncionamento/PaginaHorariosFuncionamento';
 import { PaginaNovoRestaurante } from '@/modules/restaurante/pages/PaginaNovoRestaurante/PaginaNovoRestaurante';
@@ -27,24 +28,23 @@ export function AppRoutes() {
             path="/restaurantes/:restauranteId/editar"
             element={<PaginaEditarRestaurante />}
           />
-          <Route
-            path="/restaurantes/:restauranteId/horarios"
-            element={<PaginaHorariosFuncionamento />}
-          />
+
+          {/* Moldura única do painel administrativo do restaurante (Sidebar + Topbar + busca única do restaurante) */}
           <Route
             path="/restaurantes/:restauranteId"
-            element={<PaginaEstoque />}
-          />
-          <Route
-            path="/restaurantes/:restauranteId/estoque"
-            element={<PaginaEstoque />}
-          />
-          <Route
-            path="/restaurantes/:restauranteId/cardapio"
-            element={<PaginaCardapio />}
-          />
-          <Route path="/estoque" element={<PaginaEstoque />} />
-          <Route path="/cardapio" element={<PaginaCardapio />} />
+            element={<LayoutPainelRestaurante />}
+          >
+            <Route index element={<PaginaEstoque />} />
+            <Route path="estoque" element={<PaginaEstoque />} />
+            <Route path="cardapio" element={<PaginaCardapio />} />
+            <Route path="horarios" element={<PaginaHorariosFuncionamento />} />
+          </Route>
+
+          {/* Rotas legadas sem restauranteId (usam o primeiro restaurante do usuário via LayoutPainelRestaurante) */}
+          <Route element={<LayoutPainelRestaurante />}>
+            <Route path="/estoque" element={<PaginaEstoque />} />
+            <Route path="/cardapio" element={<PaginaCardapio />} />
+          </Route>
         </Route>
 
         {/* Qualquer rota desconhecida redireciona para a raiz */}

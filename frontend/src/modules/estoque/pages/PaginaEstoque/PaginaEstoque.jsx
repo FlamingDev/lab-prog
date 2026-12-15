@@ -1,8 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
 import { Button, Toast } from '@/components/ui';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
-import { BarraLateralEstoque } from '@/modules/estoque/components/BarraLateralEstoque/BarraLateralEstoque';
 import { ModalIngrediente } from '@/modules/estoque/components/ModalIngrediente/ModalIngrediente';
 import { ModalProdutoFichaTecnica } from '@/modules/estoque/components/ModalProdutoFichaTecnica/ModalProdutoFichaTecnica';
 import { TabelaIngredientes } from '@/modules/estoque/components/TabelaIngredientes/TabelaIngredientes';
@@ -20,31 +18,19 @@ import {
   criarProduto,
   listarProdutos,
 } from '@/modules/estoque/services/ProdutoService';
-import {
-  buscarPrimeiroRestauranteDoUsuario,
-  buscarRestaurantePorId,
-} from '@/modules/restaurante/services/RestauranteService';
+import { usePainelRestaurante } from '@/modules/restaurante/components/LayoutPainelRestaurante/LayoutPainelRestaurante';
 import './PaginaEstoque.css';
-
-import { resolverUrlRecurso } from '@/utils/urlUtils';
 
 export function PaginaEstoque() {
   const { token } = useAuth();
-  const location = useLocation();
-  const { restauranteId } = useParams();
+  const { restaurante, abaEstoque: abaAtiva, setAbaEstoque: setAbaAtiva } =
+    usePainelRestaurante();
 
-  const [sidebarRecolhida, setSidebarRecolhida] = useState(true);
-  const [abaAtiva, setAbaAtiva] = useState(
-    location.state?.aba === 'produtos' ? 'produtos' : 'ingredientes'
-  );
-
-  const [restaurante, setRestaurante] = useState(null);
   const [ingredientes, setIngredientes] = useState([]);
   const [produtos, setProdutos] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erroGeral, setErroGeral] = useState('');
 
-  // Estados dos modais e notificação
   const [modalIngredienteAberto, setModalIngredienteAberto] = useState(false);
   const [ingredienteEmEdicao, setIngredienteEmEdicao] = useState(null);
 
@@ -52,28 +38,16 @@ export function PaginaEstoque() {
   const [produtoEmEdicao, setProdutoEmEdicao] = useState(null);
   const [mensagemToast, setMensagemToast] = useState('');
 
-  const carregarDadosDoRestaurante = useCallback(async () => {
-    if (!token) return;
+  const carregarEstoque = useCallback(async () => {
+    if (!token || !restaurante?.id) return;
 
     try {
       setCarregando(true);
       setErroGeral('');
 
-      const restauranteAtual = restauranteId
-        ? await buscarRestaurantePorId(restauranteId, token)
-        : await buscarPrimeiroRestauranteDoUsuario(token);
-
-      if (!restauranteAtual) {
-        setRestaurante(null);
-        setErroGeral('Nenhum restaurante vinculado à sua conta foi encontrado.');
-        return;
-      }
-
-      setRestaurante(restauranteAtual);
-
       const [listaIngredientes, listaProdutos] = await Promise.all([
-        listarIngredientes(restauranteAtual.id, token),
-        listarProdutos(restauranteAtual.id, token),
+        listarIngredientes(restaurante.id, token),
+        listarProdutos(restaurante.id, token),
       ]);
 
       setIngredientes(listaIngredientes);
@@ -83,11 +57,11 @@ export function PaginaEstoque() {
     } finally {
       setCarregando(false);
     }
-  }, [restauranteId, token]);
+  }, [restaurante?.id, token]);
 
   useEffect(() => {
-    carregarDadosDoRestaurante();
-  }, [carregarDadosDoRestaurante]);
+    carregarEstoque();
+  }, [carregarEstoque]);
 
   // ==================== HANDLERS DE INGREDIENTES ====================
   function abrirModalNovoIngrediente() {
@@ -101,8 +75,6 @@ export function PaginaEstoque() {
   }
 
   async function salvarIngrediente(dadosFormulario) {
-    if (!restaurante) return;
-
     const eraCriacao = !ingredienteEmEdicao;
 
     if (eraCriacao) {
@@ -142,7 +114,6 @@ export function PaginaEstoque() {
   }
 
   async function aoExcluirIngrediente(ingrediente) {
-    if (!restaurante) return;
     const confirmar = window.confirm(
       `Deseja realmente excluir o ingrediente "${ingrediente.nome}"?`
     );
@@ -170,8 +141,6 @@ export function PaginaEstoque() {
   }
 
   async function salvarProduto(dadosFormulario) {
-    if (!restaurante) return;
-
     const cadastrouNovosInsumos =
       (dadosFormulario.novosIngredientes?.length || 0) > 0;
 
@@ -258,132 +227,81 @@ export function PaginaEstoque() {
   const naAbaIngredientes = abaAtiva === 'ingredientes';
 
   return (
-    <div className="pagina-estoque">
-      <BarraLateralEstoque
-        restauranteId={restaurante?.id || restauranteId}
-        nomeRestaurante={restaurante?.nome}
-        logoRestaurante={resolverUrlRecurso(restaurante?.logoUrl)}
-        abaAtiva={abaAtiva}
-        aoMudarAba={setAbaAtiva}
-        recolhida={sidebarRecolhida}
-        aoMudarRecolhida={setSidebarRecolhida}
-      />
-
-      <div className="pagina-estoque__area-principal">
-        {/* Barra Superior Branca */}
-        <header className="pagina-estoque__topbar">
-          <button
-            type="button"
-            className="pagina-estoque__btn-sidebar"
-            onClick={() => setSidebarRecolhida((v) => !v)}
-            aria-label="Alternar menu lateral"
-          >
-            <svg
-              viewBox="0 0 24 24"
-              width="18"
-              height="18"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-              <line x1="9" y1="3" x2="9" y2="21" />
-            </svg>
-          </button>
-
-          <span className="pagina-estoque__topbar-titulo">
+    <>
+      <div className="pagina-estoque__cabecalho">
+        <div>
+          <h1 className="pagina-estoque__titulo">
             {naAbaIngredientes
-              ? 'Estoque'
+              ? 'Gestão de Estoque'
               : 'Produtos e Fichas Técnicas'}
+          </h1>
+          <p className="pagina-estoque__subtitulo">
+            {naAbaIngredientes
+              ? 'Acompanhe e gerencie os insumos do estoque do restaurante'
+              : 'Cadastre produtos e defina os insumos consumidos em cada ficha técnica'}
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="primario"
+          onClick={
+            naAbaIngredientes
+              ? abrirModalNovoIngrediente
+              : abrirModalNovoProduto
+          }
+        >
+          <span>+</span>
+          <span>
+            {naAbaIngredientes ? 'Adicionar Item' : 'Adicionar Produto'}
           </span>
-        </header>
-
-        {/* Conteúdo Principal */}
-        <main className="pagina-estoque__conteudo">
-          <div className="pagina-estoque__cabecalho">
-            <div>
-              <h1 className="pagina-estoque__titulo">
-                {naAbaIngredientes
-                  ? 'Gestão de Estoque'
-                  : 'Produtos e Fichas Técnicas'}
-              </h1>
-              <p className="pagina-estoque__subtitulo">
-                {naAbaIngredientes
-                  ? 'Acompanhe e gerencie os insumos do estoque do restaurante'
-                  : 'Cadastre produtos e defina os insumos consumidos em cada ficha técnica'}
-              </p>
-            </div>
-
-            {restaurante && (
-              <Button
-                type="button"
-                variant="primario"
-                onClick={
-                  naAbaIngredientes
-                    ? abrirModalNovoIngrediente
-                    : abrirModalNovoProduto
-                }
-              >
-                <span>+</span>
-                <span>
-                  {naAbaIngredientes ? 'Adicionar Item' : 'Adicionar Produto'}
-                </span>
-              </Button>
-            )}
-          </div>
-
-          {/* Seletor rápido de abas */}
-          <div className="pagina-estoque__abas">
-            <button
-              type="button"
-              className={`pagina-estoque__aba ${
-                naAbaIngredientes ? 'pagina-estoque__aba--ativa' : ''
-              }`.trim()}
-              onClick={() => setAbaAtiva('ingredientes')}
-            >
-              Insumos do Estoque ({ingredientes.length})
-            </button>
-            <button
-              type="button"
-              className={`pagina-estoque__aba ${
-                !naAbaIngredientes ? 'pagina-estoque__aba--ativa' : ''
-              }`.trim()}
-              onClick={() => setAbaAtiva('produtos')}
-            >
-              Produtos e Fichas Técnicas ({produtos.length})
-            </button>
-          </div>
-
-          {erroGeral && (
-            <div className="pagina-estoque__alerta-erro">{erroGeral}</div>
-          )}
-
-          {carregando ? (
-            <div className="pagina-estoque__carregando">
-              Carregando dados do restaurante...
-            </div>
-          ) : (
-            restaurante &&
-            (naAbaIngredientes ? (
-              <TabelaIngredientes
-                ingredientes={ingredientes}
-                aoEditar={abrirModalEditarIngrediente}
-                aoExcluir={aoExcluirIngrediente}
-              />
-            ) : (
-              <TabelaProdutos
-                produtos={produtos}
-                aoEditar={abrirModalEditarProduto}
-                aoExcluir={aoExcluirProduto}
-              />
-            ))
-          )}
-        </main>
+        </Button>
       </div>
 
-      {/* Modal de Criar / Editar Ingrediente */}
+      {/* Seletor rápido de abas */}
+      <div className="pagina-estoque__abas">
+        <button
+          type="button"
+          className={`pagina-estoque__aba ${
+            naAbaIngredientes ? 'pagina-estoque__aba--ativa' : ''
+          }`.trim()}
+          onClick={() => setAbaAtiva('ingredientes')}
+        >
+          Insumos do Estoque ({ingredientes.length})
+        </button>
+        <button
+          type="button"
+          className={`pagina-estoque__aba ${
+            !naAbaIngredientes ? 'pagina-estoque__aba--ativa' : ''
+          }`.trim()}
+          onClick={() => setAbaAtiva('produtos')}
+        >
+          Produtos e Fichas Técnicas ({produtos.length})
+        </button>
+      </div>
+
+      {erroGeral && (
+        <div className="pagina-estoque__alerta-erro">{erroGeral}</div>
+      )}
+
+      {carregando ? (
+        <div className="pagina-estoque__carregando">
+          Carregando dados do estoque...
+        </div>
+      ) : naAbaIngredientes ? (
+        <TabelaIngredientes
+          ingredientes={ingredientes}
+          aoEditar={abrirModalEditarIngrediente}
+          aoExcluir={aoExcluirIngrediente}
+        />
+      ) : (
+        <TabelaProdutos
+          produtos={produtos}
+          aoEditar={abrirModalEditarProduto}
+          aoExcluir={aoExcluirProduto}
+        />
+      )}
+
       <ModalIngrediente
         aberto={modalIngredienteAberto}
         ingredienteEmEdicao={ingredienteEmEdicao}
@@ -391,7 +309,6 @@ export function PaginaEstoque() {
         aoSalvar={salvarIngrediente}
       />
 
-      {/* Modal de Criar / Editar Produto + Ficha Técnica */}
       <ModalProdutoFichaTecnica
         aberto={modalProdutoAberto}
         produtoEmEdicao={produtoEmEdicao}
@@ -400,7 +317,6 @@ export function PaginaEstoque() {
         aoSalvar={salvarProduto}
       />
 
-      {/* Notificação verde temporária no topo central (1.5s) */}
       <Toast
         visivel={Boolean(mensagemToast)}
         mensagem={mensagemToast}
@@ -408,6 +324,6 @@ export function PaginaEstoque() {
         duracaoMs={1500}
         aoFechar={() => setMensagemToast('')}
       />
-    </div>
+    </>
   );
 }
