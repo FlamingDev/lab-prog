@@ -20,7 +20,8 @@ import {
 import {
   atualizarCategoria,
   criarCategoria,
-  atualizarExibicaoCategorias
+  atualizarExibicaoCategorias,
+  excluirCategoria
 } from '@/modules/cardapio/services/CategoriaService';
 import { resolverUrlRecurso } from '@/utils/urlUtils';
 import './PaginaCardapio.css';
@@ -266,12 +267,25 @@ export function PaginaCardapio() {
     }
   }
 
-  function removerCategoria(cat) {
-    if (!window.confirm(`Remover a categoria "${cat.nome}" deste cardápio?`)) return;
-    atualizarCategorias((lista) =>
-      recalcularPrioridades(lista.filter((c) => c.id !== cat.id))
-    );
+  async function removerCategoria(cat) {
+  if (!restaurante?.id) return;
+
+  if (!window.confirm(`Remover a categoria "${cat.nome}" deste cardápio?`)) return;
+
+  const listaAnterior = cardapioAtual?.categorias || [];
+
+  atualizarCategorias((lista) =>
+    recalcularPrioridades(lista.filter((c) => c.id !== cat.id))
+  );
+
+  try {
+    await excluirCategoria(restaurante.id, cat.id, token);
+    setToast('Categoria removida do cardápio');
+  } catch (error) {
+    console.error(error);
+    atualizarCategorias(() => listaAnterior);
   }
+}
 
   // ==================== ITENS ====================
   function salvarItem(dadosItem) {

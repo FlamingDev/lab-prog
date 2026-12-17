@@ -82,9 +82,9 @@ export async function atualizarExibicaoCategorias(
   }
 }
 
-export async function excluirCategoria(restauranteId, categoriaId, token) {
+export async function excluirCategoria(restauranteId, categoriaCardapioId, token) {
   const resposta = await requisicaoHttp(
-    API_URLS.categorias.porId(restauranteId, categoriaId),
+    API_URLS.categorias.remover(restauranteId, categoriaCardapioId),
     {
       method: 'DELETE',
       headers: {

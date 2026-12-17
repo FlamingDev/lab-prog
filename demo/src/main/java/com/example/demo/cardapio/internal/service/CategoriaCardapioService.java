@@ -147,8 +147,7 @@ public class CategoriaCardapioService {
         if (request == null) {
             throw new IllegalArgumentException("Os dados para atualização da categoria são obrigatórios.");
         }
-
-
+        
         CardapioCategoriaEntity categoriaCardapio = consultaCategoriaCardapioSeValida(restauranteId, categoriaCardapioId);
         CategoriaEntity categoria = categoriaCardapio.getCategoria();
 
@@ -165,14 +164,16 @@ public class CategoriaCardapioService {
     }
 
     @Transactional
-    public void deletarCategoria(UUID restauranteId, UUID categoriaId) {
-        CategoriaEntity categoria = consultaCategoriaSeValida(restauranteId, categoriaId);
+    public void deletarCategoria(UUID restauranteId, UUID categoriaCardapioId) {
+        CardapioCategoriaEntity categoriaCardapio =
+                consultaCategoriaCardapioSeValida(restauranteId, categoriaCardapioId);
 
-        if (cardapioCategoriaRepository.existsByCategoriaId(categoriaId)) {
-            throw new CardapioException("Não é possível remover uma categoria que está vinculada a um cardápio.");
+        cardapioCategoriaRepository.delete(categoriaCardapio);
+
+        if (!cardapioCategoriaRepository.existsByCategoriaId(categoriaCardapio.getCategoria().getId())) {
+            categoriaRepository.delete(categoriaCardapio.getCategoria());
         }
 
-        categoriaRepository.delete(categoria);
     }
 
     private void validarRestauranteExistente(UUID restauranteId) {
@@ -184,15 +185,4 @@ public class CategoriaCardapioService {
         }
     }
 
-    private CategoriaEntity consultaCategoriaSeValida(UUID restauranteId, UUID categoriaId) {
-        validarRestauranteExistente(restauranteId);
-        if (categoriaId == null) {
-            throw new IllegalArgumentException("Categoria não pode ser nula.");
-        }
-
-        return categoriaRepository.findByIdAndRestauranteId(categoriaId, restauranteId)
-                .orElseThrow(() -> new CategoriaNaoEncontradaException(
-                        "Não foi encontrada uma categoria com esse id neste restaurante."
-                ));
-    }
 }

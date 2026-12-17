@@ -61,6 +61,8 @@ export const API_URLS = {
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${categoriaCardapioId}`,
     exibicao: (restauranteId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/ordem`,
+    remover: (restauranteId, categoriaCardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${categoriaCardapioId}`,
   },
 
   cardapios: {
