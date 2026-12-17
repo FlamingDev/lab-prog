@@ -4,148 +4,13 @@ import { Button, Toast } from '@/components/ui';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import { usePainelRestaurante } from '@/modules/restaurante/components/LayoutPainelRestaurante/LayoutPainelRestaurante';
 import { atualizarHorariosFuncionamento } from '@/modules/restaurante/services/RestauranteService';
+import {
+  agruparHorariosPorDia,
+  DIAS_SEMANA_SEG_A_DOM,
+  gerarIdHorario,
+  validarEConverterHorariosPorDia,
+} from '@/utils/horariosUtils';
 import './PaginaHorariosFuncionamento.css';
-
-const DIAS_DA_SEMANA = [
-  { codigo: 'MONDAY', nome: 'Segunda-feira' },
-  { codigo: 'TUESDAY', nome: 'Terça-feira' },
-  { codigo: 'WEDNESDAY', nome: 'Quarta-feira' },
-  { codigo: 'THURSDAY', nome: 'Quinta-feira' },
-  { codigo: 'FRIDAY', nome: 'Sexta-feira' },
-  { codigo: 'SATURDAY', nome: 'Sábado' },
-  { codigo: 'SUNDAY', nome: 'Domingo' },
-];
-
-function criarMapaDiasVazio() {
-  return DIAS_DA_SEMANA.reduce((acumulador, dia) => {
-    acumulador[dia.codigo] = [];
-    return acumulador;
-  }, {});
-}
-
-function formatarHoraCurta(valor) {
-  if (!valor) return '';
-  return String(valor).slice(0, 5);
-}
-
-function converterHoraParaMinutos(hora) {
-  if (!hora || !/^\d{2}:\d{2}$/.test(hora)) return null;
-  const [horas, minutos] = hora.split(':').map(Number);
-  return horas * 60 + minutos;
-}
-
-function gerarIdLocal() {
-  if (typeof crypto !== 'undefined' && crypto.randomUUID) {
-    return crypto.randomUUID();
-  }
-  return `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-}
-
-function agruparHorariosPorDia(listaHorarios = []) {
-  const mapa = criarMapaDiasVazio();
-
-  for (const item of listaHorarios) {
-    if (!mapa[item.diaSemana]) continue;
-    mapa[item.diaSemana].push({
-      id: gerarIdLocal(),
-      horaAbertura: formatarHoraCurta(item.horaAbertura),
-      horaFechamento: formatarHoraCurta(item.horaFechamento),
-    });
-  }
-
-  for (const dia of DIAS_DA_SEMANA) {
-    mapa[dia.codigo].sort((a, b) =>
-      a.horaAbertura.localeCompare(b.horaAbertura)
-    );
-  }
-
-  return mapa;
-}
-
-function validarHorariosPorDia(horariosPorDia) {
-  const erros = [];
-  const horariosValidosParaEnvio = [];
-
-  for (const dia of DIAS_DA_SEMANA) {
-    const turnosDoDia = horariosPorDia[dia.codigo] || [];
-    const turnosComMinutos = [];
-
-    turnosDoDia.forEach((turno, indice) => {
-      const inicio = formatarHoraCurta(turno.horaAbertura);
-      const fim = formatarHoraCurta(turno.horaFechamento);
-      const rotuloTurno = `${dia.nome} (horário ${indice + 1})`;
-
-      if (!inicio || !fim) {
-        erros.push(
-          `${rotuloTurno}: informe tanto o horário de início quanto o de fim.`
-        );
-        return;
-      }
-
-      const inicioMin = converterHoraParaMinutos(inicio);
-      const fimMin = converterHoraParaMinutos(fim);
-
-      if (inicioMin === null || fimMin === null) {
-        erros.push(`${rotuloTurno}: informe horários em formato válido.`);
-        return;
-      }
-
-      if (inicioMin === fimMin) {
-        erros.push(
-          `${dia.nome} (${inicio} - ${fim}): o horário de início e fim não podem ser iguais.`
-        );
-        return;
-      }
-
-      if (inicioMin > fimMin) {
-        erros.push(
-          `${dia.nome} (${inicio} - ${fim}): os horários não podem atravessar a madrugada. Divida o funcionamento entre os dias (ex.: até 23:59 em um dia e a partir de 00:00 no dia seguinte).`
-        );
-        return;
-      }
-
-      turnosComMinutos.push({ inicio, fim, inicioMin, fimMin });
-    });
-
-    turnosComMinutos.sort(
-      (a, b) => a.inicioMin - b.inicioMin || a.fimMin - b.fimMin
-    );
-
-    for (let i = 0; i < turnosComMinutos.length - 1; i++) {
-      const atual = turnosComMinutos[i];
-      const proximo = turnosComMinutos[i + 1];
-
-      if (
-        atual.inicioMin === proximo.inicioMin &&
-        atual.fimMin === proximo.fimMin
-      ) {
-        erros.push(
-          `${dia.nome}: há horários duplicados (${atual.inicio} às ${atual.fim}).`
-        );
-      } else if (atual.fimMin > proximo.inicioMin) {
-        erros.push(
-          `${dia.nome}: os horários ${atual.inicio}–${atual.fim} e ${proximo.inicio}–${proximo.fim} estão sobrepostos.`
-        );
-      }
-    }
-
-    for (const turno of turnosComMinutos) {
-      horariosValidosParaEnvio.push({
-        diaSemana: dia.codigo,
-        horaAbertura: turno.inicio,
-        horaFechamento: turno.fim,
-      });
-    }
-  }
-
-  if (horariosValidosParaEnvio.length === 0 && erros.length === 0) {
-    erros.push(
-      'Cadastre ao menos um horário de funcionamento em algum dia da semana.'
-    );
-  }
-
-  return { erros, horariosValidosParaEnvio };
-}
 
 export function PaginaHorariosFuncionamento() {
   const { token } = useAuth();
@@ -169,7 +34,7 @@ export function PaginaHorariosFuncionamento() {
       ...atual,
       [diaCodigo]: [
         ...(atual[diaCodigo] || []),
-        { id: gerarIdLocal(), horaAbertura: '', horaFechamento: '' },
+        { id: gerarIdHorario('turno'), horaAbertura: '', horaFechamento: '' },
       ],
     }));
   }
@@ -193,8 +58,8 @@ export function PaginaHorariosFuncionamento() {
   async function salvarHorarios(evento) {
     evento.preventDefault();
 
-    const { erros: errosValidacao, horariosValidosParaEnvio } =
-      validarHorariosPorDia(horariosPorDia);
+    const { erros: errosValidacao, horariosFuncionamento } =
+      validarEConverterHorariosPorDia(horariosPorDia);
 
     setErros(errosValidacao);
 
@@ -207,7 +72,7 @@ export function PaginaHorariosFuncionamento() {
       setSalvando(true);
       await atualizarHorariosFuncionamento(
         restaurante.id,
-        horariosValidosParaEnvio,
+        horariosFuncionamento,
         token
       );
       await recarregarRestaurante();
@@ -263,7 +128,7 @@ export function PaginaHorariosFuncionamento() {
         )}
 
         <div className="horarios__lista-dias">
-          {DIAS_DA_SEMANA.map((dia) => {
+          {DIAS_SEMANA_SEG_A_DOM.map((dia) => {
             const turnos = horariosPorDia[dia.codigo] || [];
 
             return (

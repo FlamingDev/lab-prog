@@ -12,6 +12,8 @@ public interface CardapioCategoriaRepository extends JpaRepository<CardapioCateg
 
     boolean existsByCategoriaId(UUID categoriaId);
 
+    Optional<CardapioCategoriaEntity> findById(UUID cardapioCategoriaId);
+
     List<CardapioCategoriaEntity> findAllByCardapioIdOrderByPrioridadeExibicaoDesc(UUID cardapioId);
 
     Optional<CardapioCategoriaEntity> findByCardapioIdAndCategoriaId(UUID cardapioId, UUID categoriaId);

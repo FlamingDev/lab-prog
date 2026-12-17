@@ -43,23 +43,14 @@ public class CardapioCategoriaEntity {
     private Integer prioridadeExibicao = 0;
 
     @OneToMany(mappedBy = "cardapioCategoria", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("prioridadeExibicao DESC")
     private List<ItemCardapioEntity> itensCardapio = new ArrayList<>();
 
     public CardapioCategoriaEntity(
             CardapioEntity cardapio,
-            CategoriaEntity categoria,
-            Integer prioridadeExibicao,
-            Boolean ativo
+            CategoriaEntity categoria
     ) {
         this.cardapio = Objects.requireNonNull(cardapio, "Cardápio é obrigatório.");
         this.categoria = Objects.requireNonNull(categoria, "Categoria é obrigatória.");
-        this.prioridadeExibicao = prioridadeExibicao != null ? prioridadeExibicao : 0;
-        this.ativo = ativo != null ? ativo : true;
-    }
-
-    public CardapioCategoriaEntity(CardapioEntity cardapio, CategoriaEntity categoria, Integer prioridadeExibicao) {
-        this(cardapio, categoria, prioridadeExibicao, true);
     }
 
     public void ativar() {

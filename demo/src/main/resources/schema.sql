@@ -225,6 +225,7 @@ CREATE TABLE IF NOT EXISTS grupo_opcao (
     nome VARCHAR(100) NOT NULL,
     minimo_escolhas INTEGER NOT NULL DEFAULT 0,
     maximo_escolhas INTEGER NOT NULL DEFAULT 1,
+    prioridade_exibicao INTEGER NOT NULL DEFAULT 0,
     CONSTRAINT fk_grupo_opcao_item_cardapio
         FOREIGN KEY (item_cardapio_id) REFERENCES item_cardapio(id) ON DELETE CASCADE,
     CONSTRAINT ck_grupo_opcao_escolhas
@@ -240,6 +241,7 @@ CREATE TABLE IF NOT EXISTS opcao_item (
     nome VARCHAR(100) NOT NULL,
     preco_adicional NUMERIC(10, 2) NOT NULL DEFAULT 0.00,
     quantidade_maxima INTEGER NOT NULL DEFAULT 1,
+    prioridade_exibicao INTEGER NOT NULL DEFAULT 0,
     disponivel BOOLEAN NOT NULL DEFAULT true,
     CONSTRAINT fk_opcao_item_grupo FOREIGN KEY (grupo_opcao_id) REFERENCES grupo_opcao(id) ON DELETE CASCADE,
     CONSTRAINT ck_opcao_item_preco CHECK (preco_adicional >= 0),

@@ -1,9 +1,9 @@
 package com.example.demo.cardapio.internal.service;
 
-import com.example.demo.cardapio.internal.dto.AtualizarCardapioRequest;
-import com.example.demo.cardapio.internal.dto.AtualizarCategoriaNoCardapioRequest;
-import com.example.demo.cardapio.internal.dto.CriarCardapioRequest;
-import com.example.demo.cardapio.internal.dto.CriarCardapioRequest.CategoriaCardapioRequest;
+import com.example.demo.cardapio.internal.dto.cardapio.AtualizarCardapioRequest;
+import com.example.demo.cardapio.internal.dto.categoria.AtualizarExibicaoCategoriasRequest;
+import com.example.demo.cardapio.internal.dto.cardapio.CriarCardapioRequest;
+import com.example.demo.cardapio.internal.dto.cardapio.CriarCardapioRequest.CategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
@@ -37,7 +37,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CardapioServiceTest {
+class CardapioControllerTest {
 
     private static Validator validator;
 
@@ -53,7 +53,7 @@ class CardapioServiceTest {
     private CardapioCategoriaRepository cardapioCategoriaRepository;
 
     @Mock
-    private CategoriaService categoriaService;
+    private CategoriaCardapioService categoriaCardapioService;
 
     @Mock
     private RestaurantApi restaurantApi;
@@ -107,7 +107,7 @@ class CardapioServiceTest {
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
         when(cardapioRepository.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, "Cardápio Almoço"))
                 .thenReturn(false);
-        when(categoriaService.buscarPorId(restauranteId, categoriaId)).thenReturn(categoria);
+        when(categoriaCardapioService.buscarPorId(restauranteId, categoriaId)).thenReturn(categoria);
         when(cardapioRepository.save(any(CardapioEntity.class))).thenAnswer(i -> i.getArgument(0));
 
         CardapioEntity salvo = cardapioService.criarCardapio(restauranteId, request);
@@ -246,7 +246,7 @@ class CardapioServiceTest {
                 restauranteId,
                 cardapioId,
                 categoriaId,
-                new AtualizarCategoriaNoCardapioRequest(99, false)
+                new AtualizarExibicaoCategoriasRequest(99, false)
         );
 
         assertThat(atualizado.getPrioridadeExibicao()).isEqualTo(99);
@@ -268,7 +268,7 @@ class CardapioServiceTest {
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
         when(cardapioRepository.findByIdAndRestauranteId(cardapioId, restauranteId))
                 .thenReturn(Optional.of(cardapio));
-        when(categoriaService.buscarPorId(restauranteId, categoriaId)).thenReturn(categoria);
+        when(categoriaCardapioService.buscarPorId(restauranteId, categoriaId)).thenReturn(categoria);
         when(cardapioCategoriaRepository.existsByCardapioIdAndCategoriaId(cardapioId, categoriaId))
                 .thenReturn(true);
 

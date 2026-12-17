@@ -21,6 +21,9 @@ public class OpcaoItemEntity {
     @Column(nullable = false, length = 100)
     String nome;
 
+    @Column(name = "prioridade_exibicao", nullable = false)
+    private Integer prioridadeExibicao = 0;
+
     @Column(name = "preco_adicional", nullable = false, precision = 10, scale = 2)
     private BigDecimal precoAdicional;
 

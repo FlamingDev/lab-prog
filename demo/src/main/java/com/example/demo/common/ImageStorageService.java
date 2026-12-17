@@ -17,6 +17,7 @@ public class ImageStorageService {
     public enum TipoImagem {
         LOGO_RESTAURANTE("restaurantes/logos"),
         BANNER_RESTAURANTE("restaurantes/banners"),
+        BANNER_CARDAPIO("restaurantes/cardapios"),
         PRODUTO("produtos");
 
         private final String pasta;

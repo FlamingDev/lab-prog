@@ -1,7 +1,7 @@
 package com.example.demo.cardapio.internal.service;
 
-import com.example.demo.cardapio.internal.dto.AtualizarCategoriaRequest;
-import com.example.demo.cardapio.internal.dto.CriarCategoriaRequest;
+import com.example.demo.cardapio.internal.dto.categoria.AtualizarCategoriaCardapioRequest;
+import com.example.demo.cardapio.internal.dto.CriarCategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
 import com.example.demo.cardapio.internal.exception.CardapioException;
 import com.example.demo.cardapio.internal.exception.CategoriaJaCadastradaException;
@@ -29,7 +29,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-class CategoriaServiceTest {
+class CategoriaCardapioServiceTest {
 
     @Mock
     private CategoriaRepository categoriaRepository;
@@ -41,14 +41,14 @@ class CategoriaServiceTest {
     private RestaurantApi restaurantApi;
 
     @InjectMocks
-    private CategoriaService categoriaService;
+    private CategoriaCardapioService categoriaCardapioService;
 
     @Test
     @DisplayName("Deve criar categoria pura vinculada ao restaurante com sucesso")
     void deveCriarCategoriaComSucesso() {
         UUID restauranteId = UUID.randomUUID();
         UUID categoriaId = UUID.randomUUID();
-        var request = new CriarCategoriaRequest("Hambúrgueres", "Hambúrgueres artesanais e sanduíches");
+        var request = new CriarCategoriaCardapioRequest("Hambúrgueres", "Hambúrgueres artesanais e sanduíches");
 
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
         when(categoriaRepository.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, "Hambúrgueres"))
@@ -59,7 +59,7 @@ class CategoriaServiceTest {
             return entity;
         });
 
-        CategoriaEntity salva = categoriaService.criarCategoria(restauranteId, request);
+        CategoriaEntity salva = categoriaCardapioService.criarCategoria(restauranteId, request);
 
         assertThat(salva.getId()).isEqualTo(categoriaId);
         assertThat(salva.getRestauranteId()).isEqualTo(restauranteId);
@@ -72,13 +72,13 @@ class CategoriaServiceTest {
     @DisplayName("Deve lançar CategoriaJaCadastradaException ao criar categoria duplicada no mesmo restaurante")
     void deveLancarExcecaoQuandoNomeDuplicadoNoRestaurante() {
         UUID restauranteId = UUID.randomUUID();
-        var request = new CriarCategoriaRequest("Bebidas", "Refrigerantes e sucos");
+        var request = new CriarCategoriaCardapioRequest("Bebidas", "Refrigerantes e sucos");
 
         when(restaurantApi.existePorId(restauranteId)).thenReturn(true);
         when(categoriaRepository.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, "Bebidas"))
                 .thenReturn(true);
 
-        assertThatThrownBy(() -> categoriaService.criarCategoria(restauranteId, request))
+        assertThatThrownBy(() -> categoriaCardapioService.criarCategoria(restauranteId, request))
                 .isInstanceOf(CategoriaJaCadastradaException.class);
 
         verify(categoriaRepository, never()).save(any());
@@ -90,7 +90,7 @@ class CategoriaServiceTest {
         UUID restauranteId = UUID.randomUUID();
         when(restaurantApi.existePorId(restauranteId)).thenReturn(false);
 
-        assertThatThrownBy(() -> categoriaService.listarPorRestaurante(restauranteId))
+        assertThatThrownBy(() -> categoriaCardapioService.listarPorRestaurante(restauranteId))
                 .isInstanceOf(EntityNotFoundException.class);
     }
 
@@ -105,7 +105,7 @@ class CategoriaServiceTest {
         when(categoriaRepository.findAllByRestauranteIdOrderByDataCriacaoDesc(restauranteId))
                 .thenReturn(List.of(c1, c2));
 
-        List<CategoriaEntity> resultado = categoriaService.listarPorRestaurante(restauranteId);
+        List<CategoriaEntity> resultado = categoriaCardapioService.listarPorRestaurante(restauranteId);
 
         assertThat(resultado).hasSize(2);
         assertThat(resultado).extracting(CategoriaEntity::getNome).containsExactly("Bebidas", "Lanches");
@@ -125,10 +125,10 @@ class CategoriaServiceTest {
         when(categoriaRepository.existsByRestauranteIdAndNomeIgnoreCase(restauranteId, "Hambúrgueres"))
                 .thenReturn(false);
 
-        CategoriaEntity atualizada = categoriaService.atualizarCategoria(
+        CategoriaEntity atualizada = categoriaCardapioService.atualizarCategoria(
                 restauranteId,
                 categoriaId,
-                new AtualizarCategoriaRequest("Hambúrgueres", "Nova descrição")
+                new AtualizarCategoriaCardapioRequest("Hambúrgueres", "Nova descrição")
         );
 
         assertThat(atualizada.getNome()).isEqualTo("Hambúrgueres");
@@ -148,7 +148,7 @@ class CategoriaServiceTest {
                 .thenReturn(Optional.of(existente));
         when(cardapioCategoriaRepository.existsByCategoriaId(categoriaId)).thenReturn(false);
 
-        categoriaService.deletarCategoria(restauranteId, categoriaId);
+        categoriaCardapioService.deletarCategoria(restauranteId, categoriaId);
 
         verify(categoriaRepository).delete(existente);
     }
@@ -166,7 +166,7 @@ class CategoriaServiceTest {
                 .thenReturn(Optional.of(existente));
         when(cardapioCategoriaRepository.existsByCategoriaId(categoriaId)).thenReturn(true);
 
-        assertThatThrownBy(() -> categoriaService.deletarCategoria(restauranteId, categoriaId))
+        assertThatThrownBy(() -> categoriaCardapioService.deletarCategoria(restauranteId, categoriaId))
                 .isInstanceOf(CardapioException.class)
                 .hasMessageContaining("vinculada a um cardápio");
 
@@ -183,7 +183,7 @@ class CategoriaServiceTest {
         when(categoriaRepository.findByIdAndRestauranteId(categoriaId, restauranteId))
                 .thenReturn(Optional.empty());
 
-        assertThatThrownBy(() -> categoriaService.buscarPorId(restauranteId, categoriaId))
+        assertThatThrownBy(() -> categoriaCardapioService.buscarPorId(restauranteId, categoriaId))
                 .isInstanceOf(CategoriaNaoEncontradaException.class);
     }
 }

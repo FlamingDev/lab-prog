@@ -25,9 +25,13 @@ public class GrupoOpcaoEntity {
     @Column(name = "minimo_escolhas", nullable = false)
     private Integer minimoEscolhas = 0;
 
+    @Column(name = "prioridade_exibicao", nullable = false)
+    private Integer prioridadeExibicao = 0;
+
     @Column(name = "maximo_escolhas", nullable = false)
     private Integer maximoEscolhas = 1;
 
     @OneToMany(mappedBy = "grupoOpcao", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("posicao ASC")
     private List<OpcaoItemEntity> opcoesItem = new ArrayList<>();
 }

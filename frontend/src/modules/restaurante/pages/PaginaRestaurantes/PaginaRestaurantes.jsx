@@ -152,6 +152,10 @@ export function PaginaRestaurantes() {
     navigate(`/restaurantes/${restaurante.id}/editar`);
   }
 
+  const temRestaurantesInativos = restaurantes.some(
+    (restaurante) => restaurante.ativo === false
+  );
+
   return (
     <div className="pagina-restaurantes">
       <CabecalhoRestaurantes />
@@ -160,11 +164,18 @@ export function PaginaRestaurantes() {
         <div className="pagina-restaurantes__cabecalho">
           <div>
             <h1 className="pagina-restaurantes__titulo">Meus Restaurantes</h1>
-            <p className="pagina-restaurantes__subtitulo">
-              Selecione um restaurante para acessar o painel de gestão ou
+              <p className="pagina-restaurantes__subtitulo">
+                Selecione um restaurante para acessar o painel de gestão ou
               cadastre um novo estabelecimento
-            </p>
+              </p>
           </div>
+
+          {temRestaurantesInativos && (
+          <div className="pagina-restaurantes__alerta-erro" role="alert">
+            Você tem restaurantes inativos. Cadastre ao menos um horário de
+            funcionamento, um cardápio e um item antes de começar a operação
+          </div>
+        )}
 
           <Button
             type="button"
@@ -194,7 +205,7 @@ export function PaginaRestaurantes() {
             </h2>
             <p className="pagina-restaurantes__vazio-texto">
               Crie seu primeiro restaurante para começar a gerenciar estoque,
-              fichas técnicas e categorias.
+              fichas técnicas e cardápios.
             </p>
             <Button
               type="button"

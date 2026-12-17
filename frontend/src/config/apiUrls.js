@@ -54,18 +54,22 @@ export const API_URLS = {
 
   categorias: {
     base: (restauranteId) =>
-      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias`,
-    porId: (restauranteId, categoriaId) =>
-      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias/${categoriaId}`,
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio`,
+    criar: (restauranteId, cardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${cardapioId}`,
+    atualizar: (restauranteId, categoriaCardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${categoriaCardapioId}`,
+    exibicao: (restauranteId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/ordem`,
   },
 
   cardapios: {
     base: (restauranteId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios`,
-    porId: (restauranteId, cardapioId) =>
+    atualizar: (restauranteId, cardapioId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}`,
-    categorias: (restauranteId, cardapioId) =>
-      `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}/categorias`,
+    obterTodos: (restauranteId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios`,
     categoriaPorId: (restauranteId, cardapioId, categoriaId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}/categorias/${categoriaId}`,
   },

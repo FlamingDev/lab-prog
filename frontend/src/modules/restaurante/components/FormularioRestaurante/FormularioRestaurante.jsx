@@ -151,13 +151,15 @@ export function FormularioRestaurante({
     }
 
     let horariosFuncionamento = [];
-    if (faixasHorario.length > 0){
-      const resultado = validarEConverterFaixasParaBackend(faixasHorario);
+    if (faixasHorario.length > 0) {
+      const resultado = validarEConverterFaixasParaBackend(faixasHorario, {
+        exigirAoMenosUm: false,
+      });
       if (resultado.erro) {
-        errosForm.push(resultado.erro);
-        return;
+        errosForm.push(...resultado.erros);
+      } else {
+        horariosFuncionamento = resultado.horariosFuncionamento;
       }
-      horariosFuncionamento = resultado.horariosFuncionamento;
     }
 
     setErros(errosForm);
@@ -495,7 +497,7 @@ export function FormularioRestaurante({
 
       <section className="formulario-restaurante__secao">
         <h2 className='formulario-restaurante__secao-titulo'>Horários de Funcionamento (opcional)</h2>
-        <p class="pagina-novo-restaurante__subtitulo">Preencha os horários de funcionamento do seu restaurante ou cadastre-os depois.</p>
+        <p className="pagina-novo-restaurante__subtitulo">Preencha os horários de funcionamento do seu restaurante ou cadastre-os depois.</p>
         <SeletorHorariosFuncionamento
           faixas={faixasHorario}
           setFaixas={setFaixasHorario}

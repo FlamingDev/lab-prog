@@ -1,9 +1,7 @@
 package com.example.demo.cardapio.internal.service;
 
-import com.example.demo.cardapio.internal.dto.AtualizarCardapioRequest;
-import com.example.demo.cardapio.internal.dto.AtualizarCategoriaNoCardapioRequest;
-import com.example.demo.cardapio.internal.dto.CriarCardapioRequest;
-import com.example.demo.cardapio.internal.dto.CriarCardapioRequest.CategoriaCardapioRequest;
+import com.example.demo.cardapio.internal.dto.cardapio.AtualizarCardapioRequest;
+import com.example.demo.cardapio.internal.dto.cardapio.CriarCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CardapioEntity;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
@@ -15,13 +13,16 @@ import com.example.demo.cardapio.internal.exception.CategoriaNaoEncontradaExcept
 import com.example.demo.cardapio.internal.repository.CardapioCategoriaRepository;
 import com.example.demo.cardapio.internal.repository.CardapioRepository;
 import com.example.demo.common.HorarioFuncionamentoValidator;
+import com.example.demo.common.ImageStorageService;
 import com.example.demo.common.ItemHorarioFuncionamentoDto;
 import com.example.demo.restaurant.RestaurantApi;
 import jakarta.persistence.EntityNotFoundException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.DayOfWeek;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -36,42 +37,27 @@ public class CardapioService {
 
     private final CardapioRepository cardapioRepository;
     private final CardapioCategoriaRepository cardapioCategoriaRepository;
-    private final CategoriaService categoriaService;
     private final RestaurantApi restaurantApi;
+    private final ImageStorageService storageService;
 
-    // =================================================================================================
-    // VISÃO DO CLIENTE (VITRINE): Apenas cardápios ativos, dentro do horário e com categorias ativas
-    // =================================================================================================
 
-    /**
-     * [VISUALIZAÇÃO DO CLIENTE]
-     * Lista todos os cardápios ativos do restaurante que estejam dentro de sua janela de horário atual
-     * (ou sem restrição de horário), mantendo apenas as categorias ativas.
-     */
-    @Transactional(readOnly = true)
+    /*@Transactional(readOnly = true)
     public List<CardapioEntity> listarCardapiosParaCliente(UUID restauranteId) {
-        return listarCardapiosParaCliente(restauranteId, LocalDateTime.now());
-    }
-
-    @Transactional(readOnly = true)
-    public List<CardapioEntity> listarCardapiosParaCliente(UUID restauranteId, LocalDateTime dataHoraAtual) {
+        LocalDateTime dataHoraAtual = LocalDateTime.now();
         validarRestauranteExistente(restauranteId);
+        // encontra cardapios ativos
         List<CardapioEntity> cardapios = cardapioRepository.findAllByRestauranteIdAndAtivoTrue(restauranteId)
                 .stream()
                 .filter(cardapio -> estaNoHorario(cardapio, dataHoraAtual))
                 .toList();
+        // filtra categorias ativas
         cardapios.forEach(cardapio ->
                 cardapio.getCategorias().removeIf(cc -> !Boolean.TRUE.equals(cc.getAtivo()))
         );
         return cardapios;
-    }
+    }*/
 
-    /**
-     * [VISUALIZAÇÃO DO CLIENTE]
-     * Busca um cardápio ativo específico do restaurante (desde que esteja dentro da janela de horário),
-     * mantendo apenas as categorias ativas.
-     */
-    @Transactional(readOnly = true)
+    /*@Transactional(readOnly = true)
     public CardapioEntity buscarCardapioParaCliente(UUID restauranteId, UUID cardapioId) {
         return buscarCardapioParaCliente(restauranteId, cardapioId, LocalDateTime.now());
     }
@@ -84,37 +70,24 @@ public class CardapioService {
         }
         cardapio.getCategorias().removeIf(cc -> !Boolean.TRUE.equals(cc.getAtivo()));
         return cardapio;
-    }
-
-    // =================================================================================================
-    // GERENCIAMENTO (ADMIN): Cardápios, horários de funcionamento e associações com categorias
-    // =================================================================================================
+    }*/
 
     /**
-     * [GERENCIAMENTO - ADMIN]
      * Lista todos os cardápios do restaurante (ativos e inativos) com todas as suas categorias vinculadas.
      */
     @Transactional(readOnly = true)
-    public List<CardapioEntity> listarCardapiosParaGerenciamento(UUID restauranteId) {
+    public List<CardapioEntity> obterTodos(UUID restauranteId) {
         validarRestauranteExistente(restauranteId);
         return cardapioRepository.findAllByRestauranteId(restauranteId);
     }
 
     /**
-     * [GERENCIAMENTO - ADMIN]
-     * Busca um cardápio por ID (mesmo que inativo) com todas as suas categorias vinculadas.
-     */
-    @Transactional(readOnly = true)
-    public CardapioEntity buscarCardapioPorId(UUID restauranteId, UUID cardapioId) {
-        return consultaCardapioSeValido(restauranteId, cardapioId);
-    }
-
-    /**
-     * [GERENCIAMENTO - ADMIN]
-     * Cria um novo cardápio (podendo nascer vazio, com categorias vinculadas e/ou com horários de funcionamento).
+     * Cria um novo cardápio (podendo nascer vazio e com horários de funcionamento).
      */
     @Transactional
-    public CardapioEntity criarCardapio(UUID restauranteId, CriarCardapioRequest request) {
+    public CardapioEntity criarCardapio(
+            UUID restauranteId, CriarCardapioRequest request, MultipartFile banner
+    ) throws IOException {
         validarRestauranteExistente(restauranteId);
 
         if (request == null) {
@@ -128,20 +101,13 @@ public class CardapioService {
         }
 
         CardapioEntity novoCardapio = request.toEntity(restauranteId);
-        if (request.categorias() != null && !request.categorias().isEmpty()) {
-            List<CardapioCategoriaEntity> vinculos = montarVinculosCategorias(
-                    restauranteId,
-                    novoCardapio,
-                    request.categorias()
-            );
-            novoCardapio.definirCategorias(vinculos);
-        }
+        if (banner != null)
+            novoCardapio.setBannerUri(storageService.armazenar(banner, ImageStorageService.TipoImagem.BANNER_CARDAPIO));
 
         return cardapioRepository.save(novoCardapio);
     }
 
     /**
-     * [GERENCIAMENTO - ADMIN]
      * Atualiza dados básicos do cardápio (nome, descrição, banner) e, quando informado, seus horários de funcionamento.
      * Caso horariosFuncionamento seja enviado como lista vazia, remove as restrições de horário do cardápio.
      */
@@ -149,8 +115,9 @@ public class CardapioService {
     public CardapioEntity atualizarCardapio(
             UUID restauranteId,
             UUID cardapioId,
-            AtualizarCardapioRequest request
-    ) {
+            AtualizarCardapioRequest request,
+            MultipartFile banner
+    ) throws IOException {
         if (request == null) {
             throw new IllegalArgumentException("Os dados para atualização do cardápio são obrigatórios.");
         }
@@ -187,6 +154,13 @@ public class CardapioService {
             cardapio.atualizarHorarios(novosHorarios);
         }
 
+        if (request.ativo() != null) {
+            cardapio.setAtivo(request.ativo());
+        }
+
+        if (banner != null && !banner.isEmpty())
+            cardapio.setBannerUri(storageService.armazenar(banner, ImageStorageService.TipoImagem.BANNER_RESTAURANTE));
+
         return cardapio;
     }
 
@@ -212,41 +186,36 @@ public class CardapioService {
 
     /**
      * [GERENCIAMENTO - ADMIN]
-     * Vincula uma categoria existente do restaurante a um cardápio, com prioridade e status próprios.
+     * Vincula uma categoria existente do restaurante a um cardápio.
      */
     @Transactional
     public CardapioCategoriaEntity adicionarCategoriaAoCardapio(
             UUID restauranteId,
             UUID cardapioId,
-            CategoriaCardapioRequest request
+            CategoriaEntity categoria
     ) {
-        if (request == null || request.categoriaId() == null) {
-            throw new IllegalArgumentException("Os dados do vínculo da categoria são obrigatórios.");
+        if (categoria == null) {
+            throw new IllegalArgumentException("Os dados da categoria são obrigatórios.");
         }
 
         CardapioEntity cardapio = consultaCardapioSeValido(restauranteId, cardapioId);
-        CategoriaEntity categoria = categoriaService.buscarPorId(restauranteId, request.categoriaId());
 
         if (cardapioCategoriaRepository.existsByCardapioIdAndCategoriaId(cardapioId, categoria.getId())) {
             throw new CategoriaJaCadastradaException("Esta categoria já está vinculada a este cardápio.");
         }
 
-        CardapioCategoriaEntity novoVinculo = request.toEntity(cardapio, categoria);
+        CardapioCategoriaEntity novoVinculo = new CardapioCategoriaEntity(cardapio, categoria);
         cardapio.adicionarCategoria(novoVinculo);
 
         return cardapioCategoriaRepository.save(novoVinculo);
     }
 
-    /**
-     * [GERENCIAMENTO - ADMIN]
-     * Customiza prioridade de exibição ou status ativo de uma categoria em um cardápio específico.
-     */
-    @Transactional
+    /*@Transactional
     public CardapioCategoriaEntity atualizarCategoriaNoCardapio(
             UUID restauranteId,
             UUID cardapioId,
             UUID categoriaId,
-            AtualizarCategoriaNoCardapioRequest request
+            AtualizarExibicaoCategoriasRequest request
     ) {
         if (request == null) {
             throw new IllegalArgumentException("Os dados para atualização da categoria no cardápio são obrigatórios.");
@@ -263,7 +232,7 @@ public class CardapioService {
         }
 
         return vinculo;
-    }
+    }*/
 
     /**
      * [GERENCIAMENTO - ADMIN]
@@ -319,33 +288,6 @@ public class CardapioService {
         }
     }
 
-    private List<CardapioCategoriaEntity> montarVinculosCategorias(
-            UUID restauranteId,
-            CardapioEntity cardapio,
-            List<CategoriaCardapioRequest> categoriasRequest
-    ) {
-        validarListaNaoTemCategoriasRepetidas(categoriasRequest);
-
-        return categoriasRequest.stream()
-                .map(item -> {
-                    CategoriaEntity categoria = categoriaService.buscarPorId(restauranteId, item.categoriaId());
-                    return item.toEntity(cardapio, categoria);
-                })
-                .toList();
-    }
-
-    private void validarListaNaoTemCategoriasRepetidas(List<CategoriaCardapioRequest> categoriasRequest) {
-        Set<UUID> idsUnicos = new HashSet<>();
-        for (CategoriaCardapioRequest item : categoriasRequest) {
-            if (item == null || item.categoriaId() == null) {
-                throw new IllegalArgumentException("O id de todas as categorias informadas é obrigatório.");
-            }
-            if (!idsUnicos.add(item.categoriaId())) {
-                throw new CategoriaJaCadastradaException("Não é permitido vincular a mesma categoria mais de uma vez no mesmo cardápio.");
-            }
-        }
-    }
-
     private void validarRestauranteExistente(UUID restauranteId) {
         if (restauranteId == null) {
             throw new IllegalArgumentException("Restaurante não pode ser nulo.");
@@ -355,7 +297,10 @@ public class CardapioService {
         }
     }
 
-    private CardapioEntity consultaCardapioSeValido(UUID restauranteId, UUID cardapioId) {
+    /**
+     * Valida se o restaurante existe e o cardapio pertence a ele.
+     */
+    public CardapioEntity consultaCardapioSeValido(UUID restauranteId, UUID cardapioId) {
         validarRestauranteExistente(restauranteId);
         if (cardapioId == null) {
             throw new IllegalArgumentException("Cardápio não pode ser nulo.");
@@ -367,7 +312,7 @@ public class CardapioService {
                 ));
     }
 
-    private CardapioCategoriaEntity consultaVinculoSeValido(UUID restauranteId, UUID cardapioId, UUID categoriaId) {
+    public CardapioCategoriaEntity consultaVinculoSeValido(UUID restauranteId, UUID cardapioId, UUID categoriaId) {
         consultaCardapioSeValido(restauranteId, cardapioId);
         if (categoriaId == null) {
             throw new IllegalArgumentException("Categoria não pode ser nula.");

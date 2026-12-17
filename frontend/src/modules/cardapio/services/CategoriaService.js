@@ -1,33 +1,9 @@
 import { API_URLS } from '@/config/apiUrls';
 import { extrairMensagemErro, requisicaoHttp } from '@/utils/httpClient';
 
-export async function listarCategorias(restauranteId, token) {
+export async function criarCategoria(restauranteId, cardapioId, dados, token) {
   const resposta = await requisicaoHttp(
-    API_URLS.categorias.base(restauranteId),
-    {
-      method: 'GET',
-      headers: {
-        Authorization: `Bearer ${token}`,
-        Accept: 'application/json',
-      },
-    }
-  );
-
-  if (!resposta.ok) {
-    throw new Error(
-      await extrairMensagemErro(
-        resposta,
-        'Erro ao listar categorias do restaurante.'
-      )
-    );
-  }
-
-  return resposta.json();
-}
-
-export async function criarCategoria(restauranteId, dados, token) {
-  const resposta = await requisicaoHttp(
-    API_URLS.categorias.base(restauranteId),
+    API_URLS.categorias.criar(restauranteId, cardapioId),
     {
       method: 'POST',
       headers: {
@@ -52,12 +28,12 @@ export async function criarCategoria(restauranteId, dados, token) {
 
 export async function atualizarCategoria(
   restauranteId,
-  categoriaId,
+  categoriaCardapioId,
   dados,
   token
 ) {
   const resposta = await requisicaoHttp(
-    API_URLS.categorias.porId(restauranteId, categoriaId),
+    API_URLS.categorias.atualizar(restauranteId, categoriaCardapioId),
     {
       method: 'PUT',
       headers: {
@@ -78,6 +54,32 @@ export async function atualizarCategoria(
   }
 
   return resposta.json();
+}
+
+export async function atualizarExibicaoCategorias(
+  restauranteId,
+  dados,
+  token
+) {
+  const resposta = await requisicaoHttp(
+    API_URLS.categorias.exibicao(restauranteId),
+    {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        categorias: dados.categorias
+      }),
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(resposta, 'Erro ao atualizar exibicao.')
+    );
+  }
 }
 
 export async function excluirCategoria(restauranteId, categoriaId, token) {

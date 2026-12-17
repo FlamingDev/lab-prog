@@ -52,6 +52,7 @@ function obterModoInicial(cardapio) {
 export function ModalCardapio({
   aberto,
   cardapioEmEdicao = null,
+  bannerUrl,
   aoFechar,
   aoSalvar,
 }) {
@@ -74,8 +75,8 @@ export function ModalCardapio({
 
     setNome(cardapioEmEdicao?.nome || '');
     setDescricao(cardapioEmEdicao?.descricao || '');
-    setBannerArquivo(cardapioEmEdicao?.bannerArquivo || null);
-    setBannerPreview(cardapioEmEdicao?.bannerPreview || '');
+    setBannerArquivo(null);
+    setBannerPreview(bannerUrl);
     setModoDisponibilidade(obterModoInicial(cardapioEmEdicao));
     setFaixasHorario(
       agruparHorariosEmFaixas(cardapioEmEdicao?.horariosFuncionamento)

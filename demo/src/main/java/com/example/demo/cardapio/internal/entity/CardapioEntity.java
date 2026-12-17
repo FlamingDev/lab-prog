@@ -48,7 +48,7 @@ public class CardapioEntity {
     private UUID restauranteId;
 
     @OneToMany(mappedBy = "cardapio", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("prioridadeExibicao DESC")
+    @OrderBy("prioridadeExibicao ASC")
     private List<CardapioCategoriaEntity> categorias = new ArrayList<>();
 
     @OneToMany(mappedBy = "cardapio", cascade = CascadeType.ALL, orphanRemoval = true)
