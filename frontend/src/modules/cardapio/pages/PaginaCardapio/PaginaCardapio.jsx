@@ -354,17 +354,7 @@ export function PaginaCardapio() {
       <div className="pagina-estoque__cabecalho">
         <div>
           <h1 className="pagina-estoque__titulo">Cardápios</h1>
-          {!carregandoDados && produtosEstoque.length === 0 && (
-            <div className="cardapio-alerta-estoque" role="alert">
-              <Info size={17} className="cardapio-alerta-estoque__icone" />
-              <p>
-                <strong>Nenhum produto disponível:</strong> você precisará criar
-                produtos no estoque e suas fichas técnicas antes de associá-los aos itens
-                do cardápio.
-              </p>
-            </div>
-            )
-          }
+        
           <p className="pagina-estoque__subtitulo">
             Selecione um cardápio registrado para gerenciar suas categorias e
             itens ou cadastre um novo cardápio
@@ -380,6 +370,17 @@ export function PaginaCardapio() {
           <span>Novo cardápio</span>
         </Button>
       </div>
+
+      {!carregandoDados && produtosEstoque.length === 0 && (
+            <div className="pagina-restaurantes__alerta-erro" role="alert">
+              <p>
+                <strong>Nenhum produto disponível:</strong> você precisará criar
+                produtos e suas fichas técnicas na aba de Estoque antes de associá-los aos itens
+                do cardápio.
+              </p>
+            </div>
+            )
+          }
 
       <section className="cardapios-seletor" aria-label="Cardápios registrados">
         {cardapios.map((card) => {
