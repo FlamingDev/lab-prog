@@ -57,7 +57,7 @@ export async function atualizarCardapio(
   return resposta.json();
 }
 
-export async function obterTodos(
+export async function obterTodosCardapios(
     restauranteId, token
 ){
     const resposta = await requisicaoHttp(

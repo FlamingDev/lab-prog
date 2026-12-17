@@ -1,5 +1,6 @@
 package com.example.demo.estoque.internal.service;
 
+import com.example.demo.cardapio.CardapioApi;
 import com.example.demo.estoque.internal.dto.AtualizarIngredientesProdutoRequest;
 import com.example.demo.estoque.internal.dto.AtualizarProdutoRequest;
 import com.example.demo.estoque.internal.dto.CriarProdutoComFichaTecnicaRequest;
@@ -9,6 +10,7 @@ import com.example.demo.estoque.internal.entity.IngredienteEntity;
 import com.example.demo.estoque.internal.entity.ProdutoEntity;
 import com.example.demo.estoque.internal.entity.ProdutoIngredienteEntity;
 import com.example.demo.estoque.internal.exception.EstoqueException;
+import com.example.demo.estoque.internal.exception.ProdutoIntegridadeException;
 import com.example.demo.estoque.internal.exception.ProdutoJaCadastradoException;
 import com.example.demo.estoque.internal.exception.ProdutoNaoEncontradoException;
 import com.example.demo.estoque.internal.repository.ProdutoRepository;
@@ -29,6 +31,7 @@ public class ProdutoService {
     private final ProdutoRepository produtoRepository;
     private final IngredienteService ingredienteService;
     private final RestaurantApi restaurantApi;
+    private final CardapioApi cardapioApi;
 
     @Transactional
     public ProdutoEntity criarProduto(UUID restauranteId, @Valid CriarProdutoComFichaTecnicaRequest request) {
@@ -81,11 +84,27 @@ public class ProdutoService {
                 request.ingredientes()
         );
 
-        //produto.getIngredientesDoProduto().clear();
-        //produtoRepository.flush();
+        produto.getIngredientesDoProduto().clear();
+        produtoRepository.flush();
         produto.atualizarIngredientes(novosIngredientes);
 
         return produto;
+    }
+
+    @Transactional
+    public void removerProduto(
+            UUID restauranteId,
+            UUID produtoId
+    ) {
+        ProdutoEntity produto = consultaProdutoSeValido(restauranteId, produtoId);
+
+        if (cardapioApi.produtoEstaAssociadoComItemCardapio(produto.getId())){
+            throw new ProdutoIntegridadeException(
+                    "O produto está associado com itens de cardápio e não pode ser removido."
+            );
+        }
+
+        produtoRepository.delete(produto);
     }
 
 

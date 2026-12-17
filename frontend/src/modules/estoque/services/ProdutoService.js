@@ -63,6 +63,8 @@ export async function criarProduto(restauranteId, dados, token) {
   return resposta.json();
 }
 
+
+
 export async function atualizarNomeProduto(
   restauranteId,
   produtoId,
@@ -89,6 +91,25 @@ export async function atualizarNomeProduto(
 
   return resposta.json();
 }
+
+export async function removerProduto(restauranteId, produtoId, token) {
+  const resposta = await requisicaoHttp(
+    API_URLS.produtos.porId(restauranteId, produtoId),
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(resposta, 'Erro ao deletar produto.')
+    );
+  }
+}
+
 
 export async function atualizarFichaTecnicaProduto(
   restauranteId,

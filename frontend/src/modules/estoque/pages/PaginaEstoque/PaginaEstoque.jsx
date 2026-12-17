@@ -15,6 +15,7 @@ import {
 import {
   atualizarFichaTecnicaProduto,
   atualizarNomeProduto,
+  removerProduto,
   criarProduto,
   listarProdutos,
 } from '@/modules/estoque/services/ProdutoService';
@@ -124,6 +125,7 @@ export function PaginaEstoque() {
       setIngredientes((atual) =>
         atual.filter((item) => item.id !== ingrediente.id)
       );
+      setMensagemToast('Ingrediente removido com sucesso');
     } catch (err) {
       window.alert(err.message || 'Erro ao excluir ingrediente.');
     }
@@ -215,14 +217,23 @@ export function PaginaEstoque() {
     }
   }
 
-  function aoExcluirProduto(produto) {
-    const confirmar = window.confirm(
-      `Deseja remover o produto "${produto.nome}" da listagem?`
-    );
-    if (!confirmar) return;
+async function aoExcluirProduto(produto) {
+  if (!restaurante?.id || !token) return;
 
+  const confirmar = window.confirm(
+    `Deseja remover o produto "${produto.nome}" da listagem?`
+  );
+  if (!confirmar) return;
+
+  try {
+    await removerProduto(restaurante.id, produto.id, token);
+    setMensagemToast('Produto removido com sucesso')
     setProdutos((atual) => atual.filter((item) => item.id !== produto.id));
+  } catch (erro) {
+    console.error('Erro ao excluir produto:', erro);
+    alert(erro?.message || 'Erro ao deletar produto.');
   }
+}
 
   const naAbaIngredientes = abaAtiva === 'ingredientes';
 

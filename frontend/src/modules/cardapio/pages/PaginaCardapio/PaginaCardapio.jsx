@@ -15,7 +15,7 @@ import {
 import {
   atualizarCardapio,
   criarCardapio,
-  obterTodos,
+  obterTodosCardapios,
 } from '@/modules/cardapio/services/CardapioService';
 import {
   atualizarCategoria,
@@ -23,6 +23,9 @@ import {
   atualizarExibicaoCategorias,
   excluirCategoria
 } from '@/modules/cardapio/services/CategoriaService';
+import {
+  listarProdutos
+} from '@/modules/estoque/services/ProdutoService'
 import { resolverUrlRecurso } from '@/utils/urlUtils';
 import './PaginaCardapio.css';
 
@@ -50,37 +53,49 @@ export function PaginaCardapio() {
 
   const [termoBusca, setTermoBusca] = useState('');
   const [toast, setToast] = useState('');
-  const [produtosEstoque] = useState([]);
+  const [produtosEstoque, setProdutosEstoque] = useState([]);
   const [categoriasRestaurante, setCategoriasRestaurante] = useState([]);
   const [cardapios, setCardapios] = useState([]);
   const [cardapioSelecionadoId, setCardapioSelecionadoId] = useState(null);
   const [idsExpandidos, setIdsExpandidos] = useState({});
   const [indiceArrastado, setIndiceArrastado] = useState(null);
+  const [carregandoDados, setCarregandoDados] = useState(true);
 
   // null = modal fechado | objeto = modal aberto
   const [modalCardapio, setModalCardapio] = useState(null);
   const [modalCategoria, setModalCategoria] = useState(null);
   const [modalItem, setModalItem] = useState(null);
 
-  const [ordensAlteradas, setOrdensAlteradas] = useState({});
-
   useEffect(() => {
     if (!restaurante?.id || !token) return;
     let ativo = true;
 
-    obterTodos(restaurante.id, token)
-      .then((lista) => {
+    setCarregandoDados(true);
+
+    Promise.all([
+      obterTodosCardapios(restaurante.id, token),
+      listarProdutos(restaurante.id, token), 
+    ])
+      .then(([listaCardapios, listaProdutos]) => {
         if (!ativo) return;
-        const dados = Array.isArray(lista) ? lista : [];
-        setCardapios(dados);
-        if (dados.length > 0) {
-          setCardapioSelecionadoId((atual) => atual ?? dados[0].id);
+
+        const dadosCardapios = Array.isArray(listaCardapios) ? listaCardapios : [];
+        const dadosProdutos = Array.isArray(listaProdutos) ? listaProdutos : [];
+
+        setCardapios(dadosCardapios);
+        setProdutosEstoque(dadosProdutos);
+
+        if (dadosCardapios.length > 0) {
+          setCardapioSelecionadoId((atual) => atual ?? dadosCardapios[0].id);
         }
       })
       .catch((erro) => {
         if (!ativo) return;
-        console.error('Erro ao carregar cardápios:', erro);
-        setToast(erro?.message || 'Erro ao carregar cardápios');
+        console.error('Erro ao carregar dados do cardápio:', erro);
+        setToast(erro?.message || 'Erro ao carregar dados do cardápio');
+      })
+      .finally(() => {
+        if (ativo) setCarregandoDados(false);
       });
 
     return () => {
@@ -339,6 +354,17 @@ export function PaginaCardapio() {
       <div className="pagina-estoque__cabecalho">
         <div>
           <h1 className="pagina-estoque__titulo">Cardápios</h1>
+          {!carregandoDados && produtosEstoque.length === 0 && (
+            <div className="cardapio-alerta-estoque" role="alert">
+              <Info size={17} className="cardapio-alerta-estoque__icone" />
+              <p>
+                <strong>Nenhum produto disponível:</strong> você precisará criar
+                produtos no estoque e suas fichas técnicas antes de associá-los aos itens
+                do cardápio.
+              </p>
+            </div>
+            )
+          }
           <p className="pagina-estoque__subtitulo">
             Selecione um cardápio registrado para gerenciar suas categorias e
             itens ou cadastre um novo cardápio
