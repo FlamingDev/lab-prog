@@ -75,4 +75,9 @@ export const API_URLS = {
     categoriaPorId: (restauranteId, cardapioId, categoriaId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}/categorias/${categoriaId}`,
   },
+
+    itensCardapio: {
+    base: (restauranteId, cardapioCategoriaId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${cardapioCategoriaId}/itens`,
+  },
 };

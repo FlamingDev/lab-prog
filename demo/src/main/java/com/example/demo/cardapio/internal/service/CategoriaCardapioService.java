@@ -2,7 +2,7 @@ package com.example.demo.cardapio.internal.service;
 
 import com.example.demo.cardapio.internal.dto.categoria.AtualizarCategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.dto.categoria.AtualizarExibicaoCategoriasRequest;
-import com.example.demo.cardapio.internal.dto.CriarCategoriaCardapioRequest;
+import com.example.demo.cardapio.internal.dto.categoria.CriarCategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
 import com.example.demo.cardapio.internal.exception.*;
@@ -10,7 +10,6 @@ import com.example.demo.cardapio.internal.repository.CardapioCategoriaRepository
 import com.example.demo.cardapio.internal.repository.CategoriaRepository;
 import com.example.demo.restaurant.RestaurantApi;
 import jakarta.persistence.EntityNotFoundException;
-import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -19,7 +18,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 import java.util.HashSet;
-import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -147,7 +145,7 @@ public class CategoriaCardapioService {
         if (request == null) {
             throw new IllegalArgumentException("Os dados para atualização da categoria são obrigatórios.");
         }
-        
+
         CardapioCategoriaEntity categoriaCardapio = consultaCategoriaCardapioSeValida(restauranteId, categoriaCardapioId);
         CategoriaEntity categoria = categoriaCardapio.getCategoria();
 

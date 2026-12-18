@@ -17,4 +17,6 @@ public interface CardapioCategoriaRepository extends JpaRepository<CardapioCateg
     List<CardapioCategoriaEntity> findAllByCardapioIdOrderByPrioridadeExibicaoDesc(UUID cardapioId);
 
     Optional<CardapioCategoriaEntity> findByCardapioIdAndCategoriaId(UUID cardapioId, UUID categoriaId);
+
+    Optional<CardapioCategoriaEntity> findByIdAndCardapioRestauranteId(UUID cardapioCategoriaId, UUID restauranteId);
 }

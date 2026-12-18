@@ -1,10 +1,7 @@
-package com.example.demo.cardapio.internal.dto;
+package com.example.demo.cardapio.internal.dto.categoria;
 
-import com.example.demo.cardapio.internal.entity.CategoriaEntity;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
-
-import java.util.UUID;
 
 public record CriarCategoriaCardapioRequest(
         @NotBlank(message = "O nome da categoria é obrigatório")

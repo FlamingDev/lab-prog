@@ -9,6 +9,7 @@ import {
   PlusCircle,
   Trash2,
 } from 'lucide-react';
+import { resolverUrlRecurso } from '@/utils/urlUtils';
 
 function formatarMoeda(valor) {
   return Number(valor || 0).toLocaleString('pt-BR', {
@@ -138,117 +139,123 @@ export function CartaoCategoriaCardapio({
               Item&quot; para vincular um produto.
             </p>
           ) : (
-            itens.map((item, indiceItem) => (
-              <div
-                key={item.id}
-                className={`item-linha ${
-                  !item.disponivel ? 'item-linha--esgotado' : ''
-                } ${
-                  indiceItemArrastado === indiceItem
-                    ? 'item-linha--arrastando'
-                    : ''
-                }`.trim()}
-                draggable
-                onDragStart={(e) => {
-                  e.stopPropagation();
-                  setIndiceItemArrastado(indiceItem);
-                }}
-                onDragOver={(e) => {
-                  if (indiceItemArrastado === null) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                }}
-                onDrop={(e) => {
-                  if (indiceItemArrastado === null) return;
-                  e.preventDefault();
-                  e.stopPropagation();
-                  aoReordenarItens(categoria.id, indiceItemArrastado, indiceItem);
-                  setIndiceItemArrastado(null);
-                }}
-                onDragEnd={(e) => {
-                  e.stopPropagation();
-                  setIndiceItemArrastado(null);
-                }}
-              >
-                <div className="item-linha__principal">
-                  <span
-                    className="cat-card__alca"
-                    title="Arraste para reposicionar este item na categoria"
-                  >
-                    <GripVertical size={17} />
-                  </span>
+            itens.map((item, indiceItem) => {
+              const urlImagem =
+                item.imagemPreview ||
+                (item.imagemUri ? resolverUrlRecurso(item.imagemUri) : '');
 
-                  {item.imagemPreview ? (
-                    <img
-                      src={item.imagemPreview}
-                      alt={item.nomeComercial}
-                      className="item-linha__foto"
-                    />
-                  ) : (
-                    <div className="item-linha__foto-vazia" aria-hidden="true">
-                      <ImageIcon size={20} />
+              return (
+                <div
+                  key={item.id}
+                  className={`item-linha ${
+                    !item.disponivel ? 'item-linha--esgotado' : ''
+                  } ${
+                    indiceItemArrastado === indiceItem
+                      ? 'item-linha--arrastando'
+                      : ''
+                  }`.trim()}
+                  draggable
+                  onDragStart={(e) => {
+                    e.stopPropagation();
+                    setIndiceItemArrastado(indiceItem);
+                  }}
+                  onDragOver={(e) => {
+                    if (indiceItemArrastado === null) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                  }}
+                  onDrop={(e) => {
+                    if (indiceItemArrastado === null) return;
+                    e.preventDefault();
+                    e.stopPropagation();
+                    aoReordenarItens(
+                      categoria.id,
+                      indiceItemArrastado,
+                      indiceItem
+                    );
+                    setIndiceItemArrastado(null);
+                  }}
+                  onDragEnd={(e) => {
+                    e.stopPropagation();
+                    setIndiceItemArrastado(null);
+                  }}
+                >
+                  <div className="item-linha__principal">
+                    <span
+                      className="cat-card__alca"
+                      title="Arraste para reposicionar este item na categoria"
+                    >
+                      <GripVertical size={17} />
+                    </span>
+
+                    {urlImagem ? (
+                      <img
+                        src={urlImagem}
+                        alt={item.nomeComercial}
+                        className="item-linha__foto"
+                      />
+                    ) : (
+                      <div className="item-linha__foto-vazia" aria-hidden="true">
+                        <ImageIcon size={20} />
+                      </div>
+                    )}
+
+                    <div className="item-linha__textos">
+                      <span className="item-linha__nome">
+                        {item.nomeComercial}
+                      </span>
+                      <span className="item-linha__descricao">
+                        {item.descricao}
+                      </span>
                     </div>
-                  )}
+                  </div>
 
-                  <div className="item-linha__textos">
-                    <span className="item-linha__nome">
-                      {item.nomeComercial}
-                    </span>
-                    <span className="item-linha__descricao">
-                      {item.descricao}
-                    </span>
-                    <span className="item-linha__vinculo">
-                      Produto: <strong>{item.nomeProdutoEstoque}</strong> •
-                      Custo ficha: {formatarMoeda(item.custoProducao)}
-                    </span>
+                  <div className="item-linha__gerenciamento">
+                    <div className="item-linha__bloco-preco">
+                      <span className="item-linha__rotulo-pequeno">Preço</span>
+                      <strong className="item-linha__preco">
+                        {formatarMoeda(item.preco)}
+                      </strong>
+                      <span className="item-linha__tempo">
+                        <Clock size={12} /> {item.tempoPreparoMinutos} min
+                      </span>
+                    </div>
+
+                    <label className="item-linha__switch-box">
+                      <span className="item-linha__rotulo-pequeno">
+                        {item.disponivel ? 'Disponível' : 'Esgotado'}
+                      </span>
+                      <input
+                        type="checkbox"
+                        checked={item.disponivel}
+                        onChange={() =>
+                          aoAlternarDisponibilidadeItem(categoria.id, item.id)
+                        }
+                      />
+                    </label>
+
+                    <div className="item-linha__acoes">
+                      <button
+                        type="button"
+                        className="cat-card__btn-icone"
+                        onClick={() => aoEditarItem(categoria, item)}
+                        title="Editar item"
+                      >
+                        <Pencil size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        className="cat-card__btn-icone cat-card__btn-icone--perigo"
+                        onClick={() => aoRemoverItem(categoria.id, item)}
+                        title="Remover item"
+                      >
+                        <Trash2 size={15} />
+                      </button>
+                    </div>
                   </div>
                 </div>
-
-                <div className="item-linha__gerenciamento">
-                  <div className="item-linha__bloco-preco">
-                    <span className="item-linha__rotulo-pequeno">Preço</span>
-                    <strong className="item-linha__preco">
-                      {formatarMoeda(item.preco)}
-                    </strong>
-                    <span className="item-linha__tempo">
-                      <Clock size={12} /> {item.tempoPreparo} min
-                    </span>
-                  </div>
-
-                  <label className="item-linha__switch-box">
-                    <span className="item-linha__rotulo-pequeno">
-                      {item.disponivel ? 'Disponível' : 'Esgotado'}
-                    </span>
-                    <input
-                      type="checkbox"
-                      checked={item.disponivel}
-                      onChange={() =>
-                        aoAlternarDisponibilidadeItem(categoria.id, item.id)
-                      }
-                    />
-                  </label>
-
-                  <div className="item-linha__acoes">
-                    <button
-                      type="button"
-                      className="cat-card__btn-icone"
-                      onClick={() => aoEditarItem(categoria, item)}
-                      title="Editar item"
-                    >
-                      <Pencil size={15} />
-                    </button>
-                    <button
-                      type="button"
-                      className="cat-card__btn-icone cat-card__btn-icone--perigo"
-                      onClick={() => aoRemoverItem(categoria.id, item)}
-                      title="Remover item"
-                    >
-                      <Trash2 size={15} />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            ))
+              );
+            })
           )}
         </div>
       )}

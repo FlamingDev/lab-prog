@@ -3,7 +3,7 @@ package com.example.demo.cardapio.internal.controller;
 import com.example.demo.cardapio.internal.dto.categoria.AtualizarCategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.dto.categoria.AtualizarExibicaoCategoriasRequest;
 import com.example.demo.cardapio.internal.dto.categoria.CategoriaCardapioResponseDto;
-import com.example.demo.cardapio.internal.dto.CriarCategoriaCardapioRequest;
+import com.example.demo.cardapio.internal.dto.categoria.CriarCategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.service.CategoriaCardapioService;
 import jakarta.validation.Valid;

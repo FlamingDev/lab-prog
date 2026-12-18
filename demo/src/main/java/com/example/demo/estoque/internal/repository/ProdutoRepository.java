@@ -13,4 +13,6 @@ public interface ProdutoRepository extends JpaRepository<ProdutoEntity, UUID> {
     List<ProdutoEntity> findAllByRestauranteId(UUID restauranteId);
 
     Optional<ProdutoEntity> findByIdAndRestauranteId(UUID id, UUID restauranteId);
+
+    boolean existsByIdAndRestauranteId(UUID produtoId, UUID restauranteId);
 }

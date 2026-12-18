@@ -18,7 +18,7 @@ public class ImageStorageService {
         LOGO_RESTAURANTE("restaurantes/logos"),
         BANNER_RESTAURANTE("restaurantes/banners"),
         BANNER_CARDAPIO("restaurantes/cardapios"),
-        PRODUTO("produtos");
+        ITEM_CARDAPIO_IMAGEM("itens");
 
         private final String pasta;
 

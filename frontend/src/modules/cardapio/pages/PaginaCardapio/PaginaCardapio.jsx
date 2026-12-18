@@ -29,6 +29,10 @@ import {
 import { resolverUrlRecurso } from '@/utils/urlUtils';
 import './PaginaCardapio.css';
 
+import {
+  criarItemCardapio,
+} from '@/modules/cardapio/services/ItemCardapioService';
+
 function obterStatusCardapio(card, completo = false) {
   if (!card.ativo) {
     return {
@@ -303,28 +307,36 @@ export function PaginaCardapio() {
 }
 
   // ==================== ITENS ====================
-  function salvarItem(dadosItem) {
+// ==================== ITENS ====================
+  async function salvarItem(dadosItem) {
+    if (!restaurante?.id) return;
     const categoria = modalItem?.categoria;
     const emEdicao = modalItem?.emEdicao;
     if (!categoria) return;
 
-    if (emEdicao) {
-      atualizarItens(categoria.id, (itens) =>
-        itens.map((i) => (i.id === emEdicao.id ? { ...i, ...dadosItem } : i))
-      );
-      setToast('Item atualizado');
-    } else {
-      const novoItem = {
-        id: gerarIdLocal('item'),
-        disponivel: true,
-        prioridadeExibicao: 1,
-        ...dadosItem,
-      };
-      atualizarItens(categoria.id, (itens) =>
-        recalcularPrioridades([...itens, novoItem])
-      );
-      setIdsExpandidos((atual) => ({ ...atual, [categoria.id]: true }));
-      setToast('Item adicionado à categoria');
+    try {
+      if (emEdicao) {
+        atualizarItens(categoria.id, (itens) =>
+          itens.map((i) => (i.id === emEdicao.id ? { ...i, ...dadosItem } : i))
+        );
+        setToast('Item atualizado');
+      } else {
+        const novoItem = await criarItemCardapio(
+          restaurante.id,
+          categoria.id,
+          dadosItem,
+          token
+        );
+
+        atualizarItens(categoria.id, (itens) =>
+          recalcularPrioridades([...(itens || []), novoItem])
+        );
+        setIdsExpandidos((atual) => ({ ...atual, [categoria.id]: true }));
+        setToast('Item adicionado à categoria');
+      }
+    } catch (erro) {
+      console.error('Erro ao salvar item:', erro);
+      setToast(erro?.message || 'Erro ao adicionar item à categoria');
     }
   }
 
@@ -544,6 +556,7 @@ export function PaginaCardapio() {
         nomeCategoria={modalItem?.categoria?.nome}
         produtosDisponiveis={produtosEstoque}
         itemEmEdicao={modalItem?.emEdicao || null}
+        imagemUrl={resolverUrlRecurso(modalItem?.emEdicao?.imagemUri)}
         aoFechar={() => setModalItem(null)}
         aoSalvar={salvarItem}
       />

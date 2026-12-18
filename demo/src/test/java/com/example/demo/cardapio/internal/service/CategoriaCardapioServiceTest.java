@@ -1,7 +1,7 @@
 package com.example.demo.cardapio.internal.service;
 
 import com.example.demo.cardapio.internal.dto.categoria.AtualizarCategoriaCardapioRequest;
-import com.example.demo.cardapio.internal.dto.CriarCategoriaCardapioRequest;
+import com.example.demo.cardapio.internal.dto.categoria.CriarCategoriaCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CategoriaEntity;
 import com.example.demo.cardapio.internal.exception.CardapioException;
 import com.example.demo.cardapio.internal.exception.CategoriaJaCadastradaException;

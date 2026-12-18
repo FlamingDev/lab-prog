@@ -21,6 +21,7 @@ export function ModalItemCardapio({
   nomeCategoria,
   produtosDisponiveis = [],
   itemEmEdicao = null,
+  imagemUrl = '',
   aoFechar,
   aoSalvar,
 }) {
@@ -30,7 +31,7 @@ export function ModalItemCardapio({
   const [nomeComercial, setNomeComercial] = useState('');
   const [descricao, setDescricao] = useState('');
   const [preco, setPreco] = useState('');
-  const [tempoPreparo, setTempoPreparo] = useState('');
+  const [tempoPreparoMinutos, setTempoPreparoMinutos] = useState('');
   const [imagemArquivo, setImagemArquivo] = useState(null);
   const [imagemPreview, setImagemPreview] = useState('');
   const [erro, setErro] = useState('');
@@ -44,20 +45,20 @@ export function ModalItemCardapio({
       setNomeComercial(itemEmEdicao.nomeComercial || '');
       setDescricao(itemEmEdicao.descricao || '');
       setPreco(String(itemEmEdicao.preco ?? ''));
-      setTempoPreparo(String(itemEmEdicao.tempoPreparo ?? ''));
+      setTempoPreparoMinutos(String(itemEmEdicao.tempoPreparoMinutos ?? ''));
       setImagemArquivo(itemEmEdicao.imagemArquivo || null);
-      setImagemPreview(itemEmEdicao.imagemPreview || '');
+      setImagemPreview(itemEmEdicao.imagemPreview || imagemUrl || '');
     } else {
       setProdutoId(produtosDisponiveis[0]?.id || '');
       setNomeComercial('');
       setDescricao('');
       setPreco('');
-      setTempoPreparo('15');
+      setTempoPreparoMinutos('15');
       setImagemArquivo(null);
       setImagemPreview('');
     }
     setErro('');
-  }, [aberto, itemEmEdicao, produtosDisponiveis]);
+  }, [aberto, itemEmEdicao, imagemUrl, produtosDisponiveis]);
 
   // Mesmo fluxo de upload de imagem usado em FormularioRestaurante.jsx
   function aoSelecionarFoto(evento) {
@@ -100,7 +101,7 @@ export function ModalItemCardapio({
       setErro('Informe um preço de venda maior que zero.');
       return;
     }
-    if (!tempoPreparo || Number(tempoPreparo) <= 0) {
+    if (!tempoPreparoMinutos || Number(tempoPreparoMinutos) <= 0) {
       setErro('Informe o tempo estimado de preparo em minutos.');
       return;
     }
@@ -120,7 +121,7 @@ export function ModalItemCardapio({
       nomeComercial: nomeComercial.trim(),
       descricao: descricao.trim(),
       preco: Number(preco),
-      tempoPreparo: Number(tempoPreparo),
+      tempoPreparoMinutos: Number(tempoPreparoMinutos),
       imagemArquivo,
       imagemPreview,
     });
@@ -199,8 +200,8 @@ export function ModalItemCardapio({
               min="1"
               className="form-modal__input"
               placeholder="Ex: 20"
-              value={tempoPreparo}
-              onChange={(e) => setTempoPreparo(e.target.value)}
+              value={tempoPreparoMinutos}
+              onChange={(e) => setTempoPreparoMinutos(e.target.value)}
             />
           </div>
         </div>
