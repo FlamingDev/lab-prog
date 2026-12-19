@@ -17,8 +17,6 @@ import java.util.List;
 
 @HorarioFuncionamentoValido
 public record AtualizarHorarioFuncionamentoRequest(
-
-        @NotEmpty(message = "A lista de horários de funcionamento não pode ser vazia")
         List<@Valid ItemHorarioFuncionamentoDto> horarios
 ) implements PossuiHorariosFuncionamento {
 

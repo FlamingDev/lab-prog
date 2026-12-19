@@ -32,8 +32,11 @@ export function ModalItemCardapio({
   const [descricao, setDescricao] = useState('');
   const [preco, setPreco] = useState('');
   const [tempoPreparoMinutos, setTempoPreparoMinutos] = useState('');
+  const [disponivel, setDisponivel] = useState(true);
   const [imagemArquivo, setImagemArquivo] = useState(null);
   const [imagemPreview, setImagemPreview] = useState('');
+  const [removeuImagemExistente, setRemoveuImagemExistente] = useState(false);
+  const [salvando, setSalvando] = useState(false);
   const [erro, setErro] = useState('');
 
   // Preenche os campos ao abrir o modal (modo criação ou edição)
@@ -46,21 +49,24 @@ export function ModalItemCardapio({
       setDescricao(itemEmEdicao.descricao || '');
       setPreco(String(itemEmEdicao.preco ?? ''));
       setTempoPreparoMinutos(String(itemEmEdicao.tempoPreparoMinutos ?? ''));
-      setImagemArquivo(itemEmEdicao.imagemArquivo || null);
-      setImagemPreview(itemEmEdicao.imagemPreview || imagemUrl || '');
+      setDisponivel(itemEmEdicao.disponivel ?? true);
+      setImagemArquivo(null);
+      setImagemPreview(imagemUrl || '');
     } else {
       setProdutoId(produtosDisponiveis[0]?.id || '');
       setNomeComercial('');
       setDescricao('');
       setPreco('');
       setTempoPreparoMinutos('15');
+      setDisponivel(true);
       setImagemArquivo(null);
       setImagemPreview('');
     }
+    setRemoveuImagemExistente(false);
+    setSalvando(false);
     setErro('');
   }, [aberto, itemEmEdicao, imagemUrl, produtosDisponiveis]);
 
-  // Mesmo fluxo de upload de imagem usado em FormularioRestaurante.jsx
   function aoSelecionarFoto(evento) {
     const arquivo = evento.target.files?.[0] || null;
     if (imagemPreview.startsWith('blob:')) {
@@ -68,6 +74,7 @@ export function ModalItemCardapio({
     }
     setImagemArquivo(arquivo);
     setImagemPreview(arquivo ? URL.createObjectURL(arquivo) : '');
+    setRemoveuImagemExistente(false);
   }
 
   function removerFoto() {
@@ -76,6 +83,9 @@ export function ModalItemCardapio({
     }
     setImagemArquivo(null);
     setImagemPreview('');
+    if (itemEmEdicao?.imagemUri) {
+      setRemoveuImagemExistente(true);
+    }
   }
 
   function aoTrocarProduto(novoProdutoId) {
@@ -86,8 +96,9 @@ export function ModalItemCardapio({
     }
   }
 
-  function aoSubmeter(evento) {
+  async function aoSubmeter(evento) {
     evento.preventDefault();
+    setErro('');
 
     if (!produtoId) {
       setErro('Selecione o produto do estoque vinculado a este item.');
@@ -110,22 +121,24 @@ export function ModalItemCardapio({
       return;
     }
 
-    const produtoSelecionado = produtosDisponiveis.find(
-      (p) => p.id === produtoId
-    );
-
-    aoSalvar({
-      produtoId,
-      nomeProdutoEstoque: produtoSelecionado?.nome || '',
-      custoProducao: Number(produtoSelecionado?.custoProducao || 0),
-      nomeComercial: nomeComercial.trim(),
-      descricao: descricao.trim(),
-      preco: Number(preco),
-      tempoPreparoMinutos: Number(tempoPreparoMinutos),
-      imagemArquivo,
-      imagemPreview,
-    });
-    aoFechar();
+    try {
+      setSalvando(true);
+      await aoSalvar({
+        produtoId,
+        nomeComercial: nomeComercial.trim(),
+        descricao: descricao.trim(),
+        preco: Number(preco),
+        tempoPreparoMinutos: Number(tempoPreparoMinutos),
+        disponivel,
+        imagemArquivo,
+        removerImagem: removeuImagemExistente && !imagemArquivo,
+      });
+      aoFechar();
+    } catch (err) {
+      setErro(err?.message || 'Não foi possível salvar o item do cardápio.');
+    } finally {
+      setSalvando(false);
+    }
   }
 
   return (
@@ -133,7 +146,7 @@ export function ModalItemCardapio({
       aberto={aberto}
       titulo={modoEdicao ? 'Editar Item do Cardápio' : 'Adicionar Item'}
       subtitulo={`Categoria: ${nomeCategoria || ''}`}
-      aoFechar={aoFechar}
+      aoFechar={salvando ? undefined : aoFechar}
     >
       <form className="form-modal" onSubmit={aoSubmeter} noValidate>
         {erro && <div className="form-modal__erro">{erro}</div>}
@@ -147,6 +160,7 @@ export function ModalItemCardapio({
             className="form-modal__select"
             value={produtoId}
             onChange={(e) => aoTrocarProduto(e.target.value)}
+            disabled={salvando}
           >
             <option value="">Selecione um produto...</option>
             {produtosDisponiveis.map((prod) => (
@@ -169,6 +183,7 @@ export function ModalItemCardapio({
             placeholder="Ex: X-Salada Artesanal"
             value={nomeComercial}
             onChange={(e) => setNomeComercial(e.target.value)}
+            disabled={salvando}
           />
         </div>
 
@@ -186,6 +201,7 @@ export function ModalItemCardapio({
               placeholder="Ex: 18.00"
               value={preco}
               onChange={(e) => setPreco(e.target.value)}
+              disabled={salvando}
             />
           </div>
 
@@ -202,6 +218,7 @@ export function ModalItemCardapio({
               placeholder="Ex: 20"
               value={tempoPreparoMinutos}
               onChange={(e) => setTempoPreparoMinutos(e.target.value)}
+              disabled={salvando}
             />
           </div>
         </div>
@@ -217,7 +234,30 @@ export function ModalItemCardapio({
             placeholder="Descreva os ingredientes e diferenciais do prato"
             value={descricao}
             onChange={(e) => setDescricao(e.target.value)}
+            disabled={salvando}
           />
+        </div>
+
+        <div className="form-modal__campo">
+          <label
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '8px',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              color: 'var(--cor-primaria-escura)',
+              cursor: salvando ? 'not-allowed' : 'pointer',
+            }}
+          >
+            <input
+              type="checkbox"
+              checked={disponivel}
+              onChange={(e) => setDisponivel(e.target.checked)}
+              disabled={salvando}
+            />
+            <span>Item ativo e disponível para clientes no cardápio</span>
+          </label>
         </div>
 
         {/* Upload de foto do produto idêntico ao padrão de FormularioRestaurante */}
@@ -235,6 +275,7 @@ export function ModalItemCardapio({
                 accept="image/*"
                 className="formulario-restaurante__input-arquivo"
                 onChange={aoSelecionarFoto}
+                disabled={salvando}
               />
               <Upload
                 size={20}
@@ -256,12 +297,13 @@ export function ModalItemCardapio({
               />
               <div className="formulario-restaurante__preview-info">
                 <span className="formulario-restaurante__preview-nome">
-                  {imagemArquivo?.name || 'Foto selecionada'}
+                  {imagemArquivo?.name || 'Foto atual do item'}
                 </span>
                 <button
                   type="button"
                   className="formulario-restaurante__preview-remover"
                   onClick={removerFoto}
+                  disabled={salvando}
                 >
                   Remover imagem
                 </button>
@@ -271,11 +313,20 @@ export function ModalItemCardapio({
         </div>
 
         <div className="form-modal__rodape">
-          <Button type="button" variant="secundario" onClick={aoFechar}>
+          <Button
+            type="button"
+            variant="secundario"
+            onClick={aoFechar}
+            disabled={salvando}
+          >
             Cancelar
           </Button>
-          <Button type="submit" variant="primario">
-            {modoEdicao ? 'Salvar Item' : 'Adicionar Item'}
+          <Button type="submit" variant="primario" disabled={salvando}>
+            {salvando
+              ? 'Salvando...'
+              : modoEdicao
+              ? 'Salvar Item'
+              : 'Adicionar Item'}
           </Button>
         </div>
       </form>

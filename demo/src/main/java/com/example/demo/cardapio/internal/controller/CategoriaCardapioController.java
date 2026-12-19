@@ -76,6 +76,32 @@ public class CategoriaCardapioController {
         return ResponseEntity.noContent().build();
     }
 
+    @PatchMapping("/{categoriaCardapioId}/ativar")
+    public ResponseEntity<CategoriaCardapioResponseDto> ativarCategoriaCardapio(
+            @PathVariable UUID restauranteId,
+            @PathVariable UUID categoriaCardapioId
+    ) {
+        CardapioCategoriaEntity atualizada = categoriaCardapioService.alterarStatusAtivoCategoria(
+                restauranteId,
+                categoriaCardapioId,
+                true
+        );
+        return ResponseEntity.ok(CategoriaCardapioResponseDto.fromEntity(atualizada));
+    }
+
+    @PatchMapping("/{categoriaCardapioId}/desativar")
+    public ResponseEntity<CategoriaCardapioResponseDto> desativarCategoriaCardapio(
+            @PathVariable UUID restauranteId,
+            @PathVariable UUID categoriaCardapioId
+    ) {
+        CardapioCategoriaEntity atualizada = categoriaCardapioService.alterarStatusAtivoCategoria(
+                restauranteId,
+                categoriaCardapioId,
+                false
+        );
+        return ResponseEntity.ok(CategoriaCardapioResponseDto.fromEntity(atualizada));
+    }
+
     @DeleteMapping("/{categoriaCardapioId}")
     public ResponseEntity<Void> deletarCategoria(
             @PathVariable UUID restauranteId,

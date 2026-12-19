@@ -80,6 +80,51 @@ export async function obterTodosCardapios(
   return resposta.json();
 }
 
+export async function ativarCardapio(restauranteId, cardapioId, token) {
+  const resposta = await requisicaoHttp(
+    API_URLS.cardapios.ativar(restauranteId, cardapioId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(resposta, 'Não foi possível ativar o cardápio.')
+    );
+  }
+
+  return resposta.json();
+}
+
+export async function desativarCardapio(restauranteId, cardapioId, token) {
+  const resposta = await requisicaoHttp(
+    API_URLS.cardapios.desativar(restauranteId, cardapioId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Não foi possível desativar o cardápio.'
+      )
+    );
+  }
+
+  return resposta.json();
+}
+
 function getFormData(banner, dados) {
   const formData = new FormData();
 

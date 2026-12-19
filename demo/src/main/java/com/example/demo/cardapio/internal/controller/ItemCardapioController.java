@@ -1,5 +1,7 @@
 package com.example.demo.cardapio.internal.controller;
 
+import com.example.demo.cardapio.internal.dto.item.AtualizarDisponibilidadeItemRequest;
+import com.example.demo.cardapio.internal.dto.item.AtualizarItemCardapioRequest;
 import com.example.demo.cardapio.internal.dto.item.CriarItemCardapioRequest;
 import com.example.demo.cardapio.internal.dto.item.ItemCardapioResponseDto;
 import com.example.demo.cardapio.internal.entity.ItemCardapioEntity;
@@ -28,7 +30,7 @@ public class ItemCardapioController {
             @PathVariable UUID cardapioCategoriaId,
             @RequestPart("dados") @Valid CriarItemCardapioRequest request,
             @RequestPart(value = "imagem", required = false) MultipartFile imagem
-            ) throws IOException {
+    ) throws IOException {
         ItemCardapioEntity itemCriado = itemCardapioService.criar(
                 restauranteId,
                 cardapioCategoriaId,
@@ -39,7 +41,43 @@ public class ItemCardapioController {
         return ResponseEntity.status(HttpStatus.CREATED).body(ItemCardapioResponseDto.fromEntity(itemCriado));
     }
 
-    /*@DeleteMapping("/{itemId}")
+    @PutMapping(value = "/{itemId}", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ItemCardapioResponseDto> atualizar(
+            @PathVariable UUID restauranteId,
+            @PathVariable UUID cardapioCategoriaId,
+            @PathVariable UUID itemId,
+            @RequestPart("dados") @Valid AtualizarItemCardapioRequest request,
+            @RequestPart(value = "imagem", required = false) MultipartFile imagem
+    ) throws IOException {
+        ItemCardapioEntity itemAtualizado = itemCardapioService.atualizar(
+                restauranteId,
+                cardapioCategoriaId,
+                itemId,
+                request,
+                imagem
+        );
+
+        return ResponseEntity.ok(ItemCardapioResponseDto.fromEntity(itemAtualizado));
+    }
+
+    @PatchMapping("/{itemId}/disponibilidade")
+    public ResponseEntity<ItemCardapioResponseDto> alterarDisponibilidade(
+            @PathVariable UUID restauranteId,
+            @PathVariable UUID cardapioCategoriaId,
+            @PathVariable UUID itemId,
+            @RequestBody @Valid AtualizarDisponibilidadeItemRequest request
+    ) {
+        ItemCardapioEntity itemAtualizado = itemCardapioService.alterarDisponibilidade(
+                restauranteId,
+                cardapioCategoriaId,
+                itemId,
+                request.disponivel()
+        );
+
+        return ResponseEntity.ok(ItemCardapioResponseDto.fromEntity(itemAtualizado));
+    }
+
+    @DeleteMapping("/{itemId}")
     public ResponseEntity<Void> deletar(
             @PathVariable UUID restauranteId,
             @PathVariable UUID cardapioCategoriaId,
@@ -52,5 +90,5 @@ public class ItemCardapioController {
         );
 
         return ResponseEntity.noContent().build();
-    }*/
+    }
 }

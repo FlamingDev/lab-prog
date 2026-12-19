@@ -65,3 +65,5 @@ Thumbs.db
 # Se desejar ignorar suas configurações locais de propriedades:
 # src/main/resources/application-local.properties
 # src/main/resources/application-local.yml
+uploads/restaurantes/cardapios/d356f712-b7ae-4f69-a5f3-84953091401a.png
+*.png

@@ -1,110 +1,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { ArrowRight, Pencil, Plus, UtensilsCrossed } from 'lucide-react';
-import { Button, Toast } from '@/components/ui';
+import { Plus, UtensilsCrossed } from 'lucide-react';
+import { Button, ModalConfirmacao, Toast } from '@/components/ui';
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import { CabecalhoRestaurantes } from '@/modules/restaurante/components/CabecalhoRestaurantes/CabecalhoRestaurantes';
-import { listarMeusRestaurantes } from '@/modules/restaurante/services/RestauranteService';
+import { CartaoRestaurante } from '@/modules/restaurante/components/CartaoRestaurante/CartaoRestaurante';
+import {
+  ativarRestaurante,
+  desativarRestaurante,
+  listarMeusRestaurantes,
+} from '@/modules/restaurante/services/RestauranteService';
 import './PaginaRestaurantes.css';
-import { resolverUrlRecurso } from '@/utils/urlUtils';
-
-function CartaoRestaurante({ restaurante, aoGerenciar, aoEditar }) {
-  const [bannerFalhou, setBannerFalhou] = useState(false);
-  const [logoFalhou, setLogoFalhou] = useState(false);
-
-  console.log(restaurante)
-
-  const inicialNome = (restaurante.nome || 'R').trim().charAt(0).toUpperCase();
-  const mostrarBanner = Boolean(restaurante.bannerUrl && !bannerFalhou);
-  const mostrarLogo = Boolean(restaurante.logoUrl && !logoFalhou);
-
-  return (
-    <article
-      className="cartao-restaurante"
-      onClick={() => aoGerenciar(restaurante)}
-    >
-      <div className="cartao-restaurante__banner">
-        {mostrarBanner ? (
-          <img
-            src={resolverUrlRecurso(restaurante.bannerUrl)}
-            alt={`Banner de ${restaurante.nome}`}
-            className="cartao-restaurante__banner-img"
-            onError={() => setBannerFalhou(true)}
-          />
-        ) : (
-          <div className="cartao-restaurante__banner-placeholder" />
-        )}
-
-        <div className="cartao-restaurante__badges">
-          <span
-            className={`cartao-restaurante__badge ${
-              restaurante.aberto
-                ? 'cartao-restaurante__badge--aberto'
-                : 'cartao-restaurante__badge--fechado'
-            }`}
-          >
-            {restaurante.aberto ? 'Aberto' : 'Fechado'}
-          </span>
-
-          <span
-            className={`cartao-restaurante__badge ${
-              restaurante.ativo
-                ? 'cartao-restaurante__badge--ativo'
-                : 'cartao-restaurante__badge--inativo'
-            }`}
-          >
-            {restaurante.ativo ? 'Ativo' : 'Inativo'}
-          </span>
-        </div>
-      </div>
-
-      <div className="cartao-restaurante__corpo">
-        <div className="cartao-restaurante__logo-wrapper">
-          {mostrarLogo ? (
-            <img
-              src={resolverUrlRecurso(restaurante.logoUrl)}
-              alt={`Logo de ${restaurante.nome}`}
-              className="cartao-restaurante__logo-img"
-              onError={() => setLogoFalhou(true)}
-            />
-          ) : (
-            <span className="cartao-restaurante__logo-inicial">
-              {inicialNome}
-            </span>
-          )}
-        </div>
-
-        <h2 className="cartao-restaurante__nome">{restaurante.nome}</h2>
-
-        <div className="cartao-restaurante__rodape">
-          <button
-            type="button"
-            className="cartao-restaurante__btn-gerenciar"
-            onClick={(evento) => {
-              evento.stopPropagation();
-              aoGerenciar(restaurante);
-            }}
-          >
-            <span>Gerenciar</span>
-            <ArrowRight size={15} className="cartao-restaurante__seta" />
-          </button>
-
-          <button
-            type="button"
-            className="cartao-restaurante__btn-editar"
-            onClick={(evento) => {
-              evento.stopPropagation();
-              aoEditar(restaurante);
-            }}
-          >
-            <Pencil size={14} />
-            <span>Editar</span>
-          </button>
-        </div>
-      </div>
-    </article>
-  );
-}
 
 export function PaginaRestaurantes() {
   const { token } = useAuth();
@@ -115,6 +21,10 @@ export function PaginaRestaurantes() {
   const [carregando, setCarregando] = useState(true);
   const [erroGeral, setErroGeral] = useState('');
   const [mensagemToast, setMensagemToast] = useState('');
+
+  const [confirmacao, setConfirmacao] = useState(null); // { restaurante, ativar: boolean }
+  const [processando, setProcessando] = useState(false);
+  const [erroConfirmacao, setErroConfirmacao] = useState('');
 
   useEffect(() => {
     if (location.state?.mensagemToast) {
@@ -144,17 +54,44 @@ export function PaginaRestaurantes() {
     carregarRestaurantes();
   }, [carregarRestaurantes]);
 
-  function gerenciarRestaurante(restaurante) {
-    navigate(`/restaurantes/${restaurante.id}`);
+  async function confirmarMudancaStatus() {
+    if (!confirmacao) return;
+    const { restaurante, ativar } = confirmacao;
+
+    try {
+      setProcessando(true);
+      setErroConfirmacao('');
+
+      const atualizado = ativar
+        ? await ativarRestaurante(restaurante.id, token)
+        : await desativarRestaurante(restaurante.id, token);
+
+      setRestaurantes((lista) =>
+        lista.map((r) =>
+          r.id === restaurante.id
+            ? {
+                ...r,
+                ativo: atualizado.ativo,
+                aberto: atualizado.aberto,
+              }
+            : r
+        )
+      );
+
+      setConfirmacao(null);
+      setMensagemToast(
+        ativar ? 'Restaurante ativado com sucesso' : 'Restaurante desativado'
+      );
+    } catch (err) {
+      setErroConfirmacao(
+        err?.message || 'Não foi possível alterar o status do restaurante.'
+      );
+    } finally {
+      setProcessando(false);
+    }
   }
 
-  function editarRestaurante(restaurante) {
-    navigate(`/restaurantes/${restaurante.id}/editar`);
-  }
-
-  const temRestaurantesInativos = restaurantes.some(
-    (restaurante) => restaurante.ativo === false
-  );
+  const temRestaurantesInativos = restaurantes.some((r) => r.ativo === false);
 
   return (
     <div className="pagina-restaurantes">
@@ -164,18 +101,11 @@ export function PaginaRestaurantes() {
         <div className="pagina-restaurantes__cabecalho">
           <div>
             <h1 className="pagina-restaurantes__titulo">Meus Restaurantes</h1>
-              <p className="pagina-restaurantes__subtitulo">
-                Selecione um restaurante para acessar o painel de gestão ou
-              cadastre um novo estabelecimento
-              </p>
+            <p className="pagina-restaurantes__subtitulo">
+              Selecione um restaurante para gerenciar ou cadastre um novo
+              estabelecimento
+            </p>
           </div>
-
-          {temRestaurantesInativos && (
-          <div className="pagina-restaurantes__alerta-erro" role="alert">
-            Você tem restaurantes inativos. Cadastre ao menos um horário de
-            funcionamento, um cardápio e um item antes de começar a operação
-          </div>
-        )}
 
           <Button
             type="button"
@@ -187,6 +117,13 @@ export function PaginaRestaurantes() {
           </Button>
         </div>
 
+        {temRestaurantesInativos && (
+          <div className="pagina-restaurantes__alerta-erro" role="alert">
+            Você tem restaurantes inativos. Siga o próximo passo indicado no
+            cartão do restaurante para iniciar a operação.
+          </div>
+        )}
+
         {erroGeral && (
           <div className="pagina-restaurantes__alerta-erro">{erroGeral}</div>
         )}
@@ -197,15 +134,18 @@ export function PaginaRestaurantes() {
           </div>
         ) : restaurantes.length === 0 ? (
           <div className="pagina-restaurantes__vazio">
-            <div className="pagina-restaurantes__vazio-icone" aria-hidden="true">
+            <div
+              className="pagina-restaurantes__vazio-icone"
+              aria-hidden="true"
+            >
               <UtensilsCrossed size={28} />
             </div>
             <h2 className="pagina-restaurantes__vazio-titulo">
               Nenhum restaurante cadastrado
             </h2>
             <p className="pagina-restaurantes__vazio-texto">
-              Crie seu primeiro restaurante para começar a gerenciar estoque,
-              fichas técnicas e cardápios.
+              Crie seu primeiro restaurante para gerenciar estoque, fichas
+              técnicas e cardápios.
             </p>
             <Button
               type="button"
@@ -225,13 +165,42 @@ export function PaginaRestaurantes() {
               <CartaoRestaurante
                 key={restaurante.id}
                 restaurante={restaurante}
-                aoGerenciar={gerenciarRestaurante}
-                aoEditar={editarRestaurante}
+                aoGerenciar={(r) => navigate(`/restaurantes/${r.id}`)}
+                aoEditar={(r) => navigate(`/restaurantes/${r.id}/editar`)}
+                aoNavegarPasso={(rota) => navigate(rota)}
+                aoSolicitarAtivacao={(r) => {
+                  setErroConfirmacao('');
+                  setConfirmacao({ restaurante: r, ativar: true });
+                }}
+                aoSolicitarDesativacao={(r) => {
+                  setErroConfirmacao('');
+                  setConfirmacao({ restaurante: r, ativar: false });
+                }}
               />
             ))}
           </section>
         )}
       </main>
+
+      <ModalConfirmacao
+        aberto={Boolean(confirmacao)}
+        titulo={
+          confirmacao?.ativar ? 'Ativar restaurante' : 'Desativar restaurante'
+        }
+        mensagem={
+          confirmacao?.ativar
+            ? `Deseja ativar "${confirmacao.restaurante.nome}"? Seu restaurante ficará público e passará a operar conforme os horários cadastrados.`
+            : `Deseja desativar "${confirmacao?.restaurante.nome}"? Ele deixará de aparecer para os clientes até ser ativado novamente.`
+        }
+        erro={erroConfirmacao}
+        textoConfirmar={
+          confirmacao?.ativar ? 'Ativar restaurante' : 'Desativar'
+        }
+        varianteConfirmar={confirmacao?.ativar ? 'sucesso' : 'perigo'}
+        processando={processando}
+        aoConfirmar={confirmarMudancaStatus}
+        aoFechar={() => setConfirmacao(null)}
+      />
 
       <Toast
         visivel={Boolean(mensagemToast)}

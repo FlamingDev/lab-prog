@@ -2,7 +2,10 @@ package infra.exception;
 
 import com.example.demo.cardapio.internal.exception.CardapioException;
 import com.example.demo.cardapio.internal.exception.CardapioNaoEncontradoException;
+import com.example.demo.cardapio.internal.exception.CategoriaCardapioNaoEncontradaException;
 import com.example.demo.cardapio.internal.exception.CategoriaNaoEncontradaException;
+import com.example.demo.cardapio.internal.exception.ItemCardapioNaoEncontradoException;
+import com.example.demo.cardapio.internal.exception.TenantException;
 import com.example.demo.estoque.internal.exception.EstoqueException;
 import com.example.demo.estoque.internal.exception.IngredienteNaoEncontradoException;
 import com.example.demo.estoque.internal.exception.ProdutoNaoEncontradoException;
@@ -188,6 +191,42 @@ public class GlobalExceptionHandler {
         );
 
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(corpo);
+    }
+
+    @ExceptionHandler(CategoriaCardapioNaoEncontradaException.class)
+    public ResponseEntity<ErroRespostaDto> handleCategoriaCardapioNaoEncontrada(CategoriaCardapioNaoEncontradaException ex) {
+        ErroRespostaDto corpo = new ErroRespostaDto(
+                Instant.now(),
+                HttpStatus.NOT_FOUND.value(),
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(corpo);
+    }
+
+    @ExceptionHandler(ItemCardapioNaoEncontradoException.class)
+    public ResponseEntity<ErroRespostaDto> handleItemCardapioNaoEncontrado(ItemCardapioNaoEncontradoException ex) {
+        ErroRespostaDto corpo = new ErroRespostaDto(
+                Instant.now(),
+                HttpStatus.NOT_FOUND.value(),
+                HttpStatus.NOT_FOUND.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(corpo);
+    }
+
+    @ExceptionHandler(TenantException.class)
+    public ResponseEntity<ErroRespostaDto> handleTenantException(TenantException ex) {
+        ErroRespostaDto corpo = new ErroRespostaDto(
+                Instant.now(),
+                HttpStatus.FORBIDDEN.value(),
+                HttpStatus.FORBIDDEN.getReasonPhrase(),
+                ex.getMessage()
+        );
+
+        return ResponseEntity.status(HttpStatus.FORBIDDEN).body(corpo);
     }
 
     @ExceptionHandler(CardapioException.class)

@@ -105,4 +105,13 @@ public class RestauranteEntity{
         this.horariosFuncionamento.clear();
         this.horariosFuncionamento.addAll(novosHorarios);
     }
+
+    public void ativar() {
+        this.ativo = true;
+    }
+
+    public void desativar() {
+        this.ativo = false;
+        this.overrideFuncionamento = null;
+    }
 }

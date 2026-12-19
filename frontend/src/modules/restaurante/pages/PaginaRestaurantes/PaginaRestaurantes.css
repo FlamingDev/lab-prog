@@ -234,6 +234,75 @@
   word-break: break-word;
 }
 
+.cartao-restaurante__proximo-passo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--cor-destaque);
+  background-color: var(--cor-destaque-suave);
+  color: var(--cor-destaque-hover);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.cartao-restaurante__proximo-passo:hover {
+  background-color: rgba(235, 152, 10, 0.22);
+}
+
+.cartao-restaurante__btn-ativar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 8px;
+  border: none;
+  background-color: var(--cor-sucesso);
+  color: var(--cor-branco);
+  font-size: 0.83rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.cartao-restaurante__btn-ativar:hover {
+  background-color: #15803d;
+}
+
+.cartao-restaurante__acoes-rodape {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cartao-restaurante__btn-desativar {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda);
+  background-color: var(--cor-branco);
+  color: var(--cor-erro);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.cartao-restaurante__btn-desativar:hover {
+  background-color: var(--cor-erro-fundo);
+  border-color: var(--cor-erro);
+}
+
 .cartao-restaurante__rodape {
   margin-top: auto;
   padding-top: 12px;

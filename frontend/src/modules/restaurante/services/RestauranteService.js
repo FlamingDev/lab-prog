@@ -158,6 +158,60 @@ export async function atualizarHorariosFuncionamento(
 }
 
 /**
+ * Envia PATCH /api/restaurantes/{restauranteId}/ativar para colocar o restaurante em operação na plataforma.
+ */
+export async function ativarRestaurante(restauranteId, token) {
+  const resposta = await requisicaoHttp(
+    API_URLS.restaurantes.ativar(restauranteId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Não foi possível ativar o restaurante na plataforma.'
+      )
+    );
+  }
+
+  return resposta.json();
+}
+
+/**
+ * Envia PATCH /api/restaurantes/{restauranteId}/desativar para retirar o restaurante de operação na plataforma.
+ */
+export async function desativarRestaurante(restauranteId, token) {
+  const resposta = await requisicaoHttp(
+    API_URLS.restaurantes.desativar(restauranteId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Não foi possível desativar o restaurante na plataforma.'
+      )
+    );
+  }
+
+  return resposta.json();
+}
+
+/**
  * Consulta GET /api/restaurantes/meus e retorna o primeiro restaurante encontrado do usuário logado.
  */
 export async function buscarPrimeiroRestauranteDoUsuario(token) {

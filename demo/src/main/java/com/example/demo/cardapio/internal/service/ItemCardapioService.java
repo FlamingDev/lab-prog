@@ -1,9 +1,11 @@
 package com.example.demo.cardapio.internal.service;
 
+import com.example.demo.cardapio.internal.dto.item.AtualizarItemCardapioRequest;
 import com.example.demo.cardapio.internal.dto.item.CriarItemCardapioRequest;
 import com.example.demo.cardapio.internal.entity.CardapioCategoriaEntity;
 import com.example.demo.cardapio.internal.entity.ItemCardapioEntity;
 import com.example.demo.cardapio.internal.exception.CategoriaCardapioNaoEncontradaException;
+import com.example.demo.cardapio.internal.exception.ItemCardapioNaoEncontradoException;
 import com.example.demo.cardapio.internal.repository.CardapioCategoriaRepository;
 import com.example.demo.cardapio.internal.repository.ItemCardapioRepository;
 import com.example.demo.common.ImageStorageService;
@@ -52,6 +54,91 @@ public class ItemCardapioService {
         item.setCardapioCategoria(cardapioCategoria);
         item.setImagemUrl(imagemUri);
         return itemCardapioRepository.save(item);
+    }
+
+    @Transactional
+    public ItemCardapioEntity atualizar(
+            UUID restauranteId,
+            UUID cardapioCategoriaId,
+            UUID itemId,
+            AtualizarItemCardapioRequest request,
+            MultipartFile imagem
+    ) throws IOException {
+        validarRestauranteExistente(restauranteId);
+        buscarCategoriaSeValida(cardapioCategoriaId, restauranteId);
+
+        ItemCardapioEntity item = buscarItemSeValido(itemId, cardapioCategoriaId);
+
+        if (!estoqueApi.produtoPertenceAoRestaurante(request.produtoId(), restauranteId)) {
+            throw new ProdutoNaoEncontradoException(
+                    "Produto não encontrado para este restaurante"
+            );
+        }
+
+        item.setProdutoId(request.produtoId());
+        item.setNomeComercial(request.nomeComercial().trim());
+        item.setDescricao(request.descricao().trim());
+        item.setPreco(request.preco());
+        item.setTempoPreparo(request.tempoPreparoMinutos());
+
+        if (request.disponivel() != null) {
+            item.setDisponivel(request.disponivel());
+        }
+
+        if (imagem != null && !imagem.isEmpty()) {
+            String novaImagemUri = imageStorageService.armazenar(
+                    imagem,
+                    ImageStorageService.TipoImagem.ITEM_CARDAPIO_IMAGEM
+            );
+            item.setImagemUrl(novaImagemUri);
+        } else if (Boolean.TRUE.equals(request.removerImagem())) {
+            item.setImagemUrl(null);
+        }
+
+        return itemCardapioRepository.save(item);
+    }
+
+    @Transactional
+    public ItemCardapioEntity alterarDisponibilidade(
+            UUID restauranteId,
+            UUID cardapioCategoriaId,
+            UUID itemId,
+            boolean disponivel
+    ) {
+        validarRestauranteExistente(restauranteId);
+        buscarCategoriaSeValida(cardapioCategoriaId, restauranteId);
+
+        ItemCardapioEntity item = buscarItemSeValido(itemId, cardapioCategoriaId);
+        item.setDisponivel(disponivel);
+
+        return itemCardapioRepository.save(item);
+    }
+
+    @Transactional
+    public void deletar(
+            UUID restauranteId,
+            UUID cardapioCategoriaId,
+            UUID itemId
+    ) {
+        validarRestauranteExistente(restauranteId);
+        CardapioCategoriaEntity cardapioCategoria = buscarCategoriaSeValida(cardapioCategoriaId, restauranteId);
+        ItemCardapioEntity item = buscarItemSeValido(itemId, cardapioCategoriaId);
+
+        if (cardapioCategoria.getItensCardapio() != null) {
+            cardapioCategoria.getItensCardapio().removeIf(existente -> item.getId().equals(existente.getId()));
+        }
+        itemCardapioRepository.delete(item);
+    }
+
+    private ItemCardapioEntity buscarItemSeValido(UUID itemId, UUID cardapioCategoriaId) {
+        if (itemId == null) {
+            throw new IllegalArgumentException("Item do cardápio não pode ser nulo.");
+        }
+        return itemCardapioRepository
+                .findByIdAndCardapioCategoriaId(itemId, cardapioCategoriaId)
+                .orElseThrow(() -> new ItemCardapioNaoEncontradoException(
+                        "Item do cardápio não encontrado para esta categoria"
+                ));
     }
 
     private CardapioCategoriaEntity buscarCategoriaSeValida(UUID cardapioCategoriaId, UUID restauranteId) {

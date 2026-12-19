@@ -11,16 +11,27 @@ public record ResumoRestauranteResponseDto(
         String logoUrl,
         String bannerUrl,
         boolean aberto,
-        Boolean ativo
+        Boolean ativo,
+        boolean possuiHorario,
+        boolean possuiCardapioComItem
 ) {
-    public static ResumoRestauranteResponseDto fromEntity(RestauranteEntity entity, boolean aberto) {
+    public static ResumoRestauranteResponseDto fromEntity(
+            RestauranteEntity entity,
+            boolean aberto,
+            boolean possuiCardapioComItem
+    ) {
+        boolean possuiHorario = entity.getHorariosFuncionamento() != null
+                && !entity.getHorariosFuncionamento().isEmpty();
+
         return new ResumoRestauranteResponseDto(
                 entity.getId(),
                 entity.getNome(),
                 entity.getLogoUrl(),
                 entity.getBannerUrl(),
                 aberto,
-                entity.getAtivo()
+                entity.getAtivo(),
+                possuiHorario,
+                possuiCardapioComItem
         );
     }
 }

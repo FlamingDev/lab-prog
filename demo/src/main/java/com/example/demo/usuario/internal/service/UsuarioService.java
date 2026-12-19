@@ -50,7 +50,17 @@ public class UsuarioService {
 
         return usuarioRestauranteRepository.findByUsuarioIdAndRestauranteId(usuarioId.getId(), restauranteId)
                 .map(UsuarioRestauranteEntity::getUsuarioRole)
-                .orElseThrow(() -> new UsuarioAuthorizationException("Role não encontrada para o usuário e restaurante informados."));
+                .orElseThrow(() -> new UsuarioAuthorizationException("Você não possui permissão para administrar este restaurante."));
+    }
+
+    public void validarAdminDoRestaurante(String username, UUID restauranteId) {
+        if (username == null || username.isBlank()) {
+            throw new UsuarioAuthorizationException("Usuário não autenticado ou sem permissão para administrar este restaurante.");
+        }
+        UsuarioRole role = consultarRoleNoRestaurante(username, restauranteId);
+        if (role != UsuarioRole.ADMIN) {
+            throw new UsuarioAuthorizationException("Você não possui permissão para administrar este restaurante.");
+        }
     }
 
     public void vincularUsuarioAoRestaurante(UUID usuarioId, UUID restauranteId, UsuarioRole role) {

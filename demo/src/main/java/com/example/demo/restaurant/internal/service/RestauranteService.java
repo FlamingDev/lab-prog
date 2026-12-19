@@ -2,6 +2,7 @@ package com.example.demo.restaurant.internal.service;
 
 import com.example.demo.common.ImageStorageService;
 import com.example.demo.common.ItemHorarioFuncionamentoDto;
+import com.example.demo.common.VerificadorCardapioRestaurante;
 import com.example.demo.restaurant.internal.dto.AtualizarRestauranteRequest;
 import com.example.demo.restaurant.internal.dto.AtualizarHorarioFuncionamentoRequest;
 import com.example.demo.restaurant.internal.dto.CriarRestauranteRequest;
@@ -34,6 +35,7 @@ public class RestauranteService {
     private final RestauranteRepository restauranteRepository;
     private final UsuarioApi usuarioApi;
     private final ImageStorageService storageService;
+    private final VerificadorCardapioRestaurante verificadorCardapioRestaurante;
 
     @Transactional
     public RestauranteEntity criarRestaurante(
@@ -110,6 +112,49 @@ public class RestauranteService {
     public void atualizarHorariosFuncionamento(UUID restauranteId, AtualizarHorarioFuncionamentoRequest dto){
         RestauranteEntity restaurante = consultaRestauranteSeValido(restauranteId);
         atualizarHorarios(restaurante, dto.horarios());
+    }
+
+    @Transactional
+    public RestauranteEntity ativarRestaurante(UUID restauranteId, String username) {
+        RestauranteEntity restaurante = consultaRestauranteSeValido(restauranteId);
+
+        // 1. Valida se o usuário possui permissão para administrar aquele restaurante
+        usuarioApi.validarAdminDoRestaurante(username, restauranteId);
+
+        // 2. Valida se possui pelo menos um cardápio com item cadastrado
+        boolean possuiCardapioComItem = verificadorCardapioRestaurante.restaurantePossuiCardapioComItem(restauranteId);
+
+        // 3. Valida se possui pelo menos um horário de funcionamento cadastrado
+        boolean possuiHorarioFuncionamento = restaurante.getHorariosFuncionamento() != null
+                && !restaurante.getHorariosFuncionamento().isEmpty();
+
+        if (!possuiCardapioComItem && !possuiHorarioFuncionamento) {
+            throw new RestauranteException(
+                    "Não é possível ativar o restaurante: cadastre pelo menos um cardápio com item e ao menos um horário de funcionamento."
+            );
+        }
+        if (!possuiCardapioComItem) {
+            throw new RestauranteException(
+                    "Não é possível ativar o restaurante: é necessário possuir pelo menos um cardápio com ao menos um item cadastrado."
+            );
+        }
+        if (!possuiHorarioFuncionamento) {
+            throw new RestauranteException(
+                    "Não é possível ativar o restaurante: é necessário cadastrar pelo menos um horário de funcionamento."
+            );
+        }
+
+        restaurante.ativar();
+        return restauranteRepository.save(restaurante);
+    }
+
+    @Transactional
+    public RestauranteEntity desativarRestaurante(UUID restauranteId, String username) {
+        RestauranteEntity restaurante = consultaRestauranteSeValido(restauranteId);
+        usuarioApi.validarAdminDoRestaurante(username, restauranteId);
+
+        restaurante.desativar();
+        return restauranteRepository.save(restaurante);
     }
 
     @Transactional(readOnly = true)
@@ -192,6 +237,11 @@ public class RestauranteService {
 
     public boolean existePorId(UUID restauranteId) {
         return restauranteRepository.existsById(restauranteId);
+    }
+
+    @Transactional(readOnly = true)
+    public boolean restaurantePossuiCardapioComItem(UUID restauranteId) {
+        return verificadorCardapioRestaurante.restaurantePossuiCardapioComItem(restauranteId);
     }
 
     private boolean estaNoHorario(RestauranteEntity restaurante, LocalDateTime dataHoraAtual) {

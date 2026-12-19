@@ -169,9 +169,10 @@ public class CardapioService {
      * Ativa um cardápio do restaurante.
      */
     @Transactional
-    public void ativarCardapio(UUID restauranteId, UUID cardapioId) {
+    public CardapioEntity ativarCardapio(UUID restauranteId, UUID cardapioId) {
         CardapioEntity cardapio = consultaCardapioSeValido(restauranteId, cardapioId);
         cardapio.ativar();
+        return cardapio;
     }
 
     /**
@@ -179,9 +180,10 @@ public class CardapioService {
      * Desativa um cardápio do restaurante.
      */
     @Transactional
-    public void desativarCardapio(UUID restauranteId, UUID cardapioId) {
+    public CardapioEntity desativarCardapio(UUID restauranteId, UUID cardapioId) {
         CardapioEntity cardapio = consultaCardapioSeValido(restauranteId, cardapioId);
         cardapio.desativar();
+        return cardapio;
     }
 
     /**

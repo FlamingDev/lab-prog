@@ -60,4 +60,22 @@ public class CardapioController {
         return ResponseEntity.status(HttpStatus.OK)
                 .body(CardapioResponseDto.fromEntity(cardapio));
     }
+
+    @PatchMapping("/{cardapioId}/ativar")
+    public ResponseEntity<CardapioResponseDto> ativarCardapio(
+            @PathVariable UUID restauranteId,
+            @PathVariable UUID cardapioId
+    ) {
+        CardapioEntity cardapio = cardapioService.ativarCardapio(restauranteId, cardapioId);
+        return ResponseEntity.ok(CardapioResponseDto.fromEntity(cardapio));
+    }
+
+    @PatchMapping("/{cardapioId}/desativar")
+    public ResponseEntity<CardapioResponseDto> desativarCardapio(
+            @PathVariable UUID restauranteId,
+            @PathVariable UUID cardapioId
+    ) {
+        CardapioEntity cardapio = cardapioService.desativarCardapio(restauranteId, cardapioId);
+        return ResponseEntity.ok(CardapioResponseDto.fromEntity(cardapio));
+    }
 }

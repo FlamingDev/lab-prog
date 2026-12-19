@@ -26,6 +26,10 @@ export const API_URLS = {
       `${API_BASE_URL}/api/restaurantes/${restauranteId}`,
     horarios: (restauranteId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/horarios`,
+    ativar: (restauranteId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/ativar`,
+    desativar: (restauranteId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/desativar`,
     abrirTemporariamente: (restauranteId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/abrir-temporariamente`,
     fecharTemporariamente: (restauranteId) =>
@@ -59,6 +63,10 @@ export const API_URLS = {
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${cardapioId}`,
     atualizar: (restauranteId, categoriaCardapioId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${categoriaCardapioId}`,
+    ativar: (restauranteId, categoriaCardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${categoriaCardapioId}/ativar`,
+    desativar: (restauranteId, categoriaCardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${categoriaCardapioId}/desativar`,
     exibicao: (restauranteId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/ordem`,
     remover: (restauranteId, categoriaCardapioId) =>
@@ -70,14 +78,22 @@ export const API_URLS = {
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios`,
     atualizar: (restauranteId, cardapioId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}`,
+    ativar: (restauranteId, cardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}/ativar`,
+    desativar: (restauranteId, cardapioId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}/desativar`,
     obterTodos: (restauranteId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios`,
     categoriaPorId: (restauranteId, cardapioId, categoriaId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/cardapios/${cardapioId}/categorias/${categoriaId}`,
   },
 
-    itensCardapio: {
+  itensCardapio: {
     base: (restauranteId, cardapioCategoriaId) =>
       `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${cardapioCategoriaId}/itens`,
+    porId: (restauranteId, cardapioCategoriaId, itemId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${cardapioCategoriaId}/itens/${itemId}`,
+    disponibilidade: (restauranteId, cardapioCategoriaId, itemId) =>
+      `${API_BASE_URL}/api/restaurantes/${restauranteId}/categorias-cardapio/${cardapioCategoriaId}/itens/${itemId}/disponibilidade`,
   },
 };

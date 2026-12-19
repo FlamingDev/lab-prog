@@ -102,3 +102,59 @@ export async function excluirCategoria(restauranteId, categoriaCardapioId, token
     );
   }
 }
+
+export async function ativarCategoriaCardapio(
+  restauranteId,
+  categoriaCardapioId,
+  token
+) {
+  const resposta = await requisicaoHttp(
+    API_URLS.categorias.ativar(restauranteId, categoriaCardapioId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Não foi possível ativar a categoria.'
+      )
+    );
+  }
+
+  return resposta.json();
+}
+
+export async function desativarCategoriaCardapio(
+  restauranteId,
+  categoriaCardapioId,
+  token
+) {
+  const resposta = await requisicaoHttp(
+    API_URLS.categorias.desativar(restauranteId, categoriaCardapioId),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Não foi possível desativar a categoria.'
+      )
+    );
+  }
+
+  return resposta.json();
+}

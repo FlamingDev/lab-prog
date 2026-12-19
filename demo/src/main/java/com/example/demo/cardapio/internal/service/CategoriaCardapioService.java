@@ -162,6 +162,26 @@ public class CategoriaCardapioService {
     }
 
     @Transactional
+    public CardapioCategoriaEntity alterarStatusAtivoCategoria(
+            UUID restauranteId,
+            UUID categoriaCardapioId,
+            boolean ativo
+    ) {
+        CardapioCategoriaEntity categoriaCardapio = consultaCategoriaCardapioSeValida(restauranteId, categoriaCardapioId);
+        if (ativo) {
+            categoriaCardapio.ativar();
+        } else {
+            categoriaCardapio.desativar();
+        }
+
+        if (categoriaCardapio.getItensCardapio() != null) {
+            categoriaCardapio.getItensCardapio().forEach(item -> item.setDisponivel(ativo));
+        }
+
+        return categoriaCardapio;
+    }
+
+    @Transactional
     public void deletarCategoria(UUID restauranteId, UUID categoriaCardapioId) {
         CardapioCategoriaEntity categoriaCardapio =
                 consultaCategoriaCardapioSeValida(restauranteId, categoriaCardapioId);

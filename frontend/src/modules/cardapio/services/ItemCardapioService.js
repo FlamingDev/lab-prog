@@ -7,7 +7,14 @@ export async function criarItemCardapio(
   dados,
   token
 ) {
-  const { imagemArquivo, imagemPreview, ...dadosItem } = dados;
+  const {
+    imagemArquivo,
+    imagemPreview,
+    nomeProdutoEstoque,
+    custoProducao,
+    removerImagem,
+    ...dadosItem
+  } = dados;
 
   const formData = getFormData(imagemArquivo, dadosItem);
 
@@ -30,6 +37,106 @@ export async function criarItemCardapio(
   }
 
   return resposta.json();
+}
+
+export async function atualizarItemCardapio(
+  restauranteId,
+  cardapioCategoriaId,
+  itemId,
+  dados,
+  token
+) {
+  const {
+    imagemArquivo,
+    imagemPreview,
+    nomeProdutoEstoque,
+    custoProducao,
+    ...dadosItem
+  } = dados;
+
+  const formData = getFormData(imagemArquivo, dadosItem);
+
+  const resposta = await requisicaoHttp(
+    API_URLS.itensCardapio.porId(restauranteId, cardapioCategoriaId, itemId),
+    {
+      method: 'PUT',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        Accept: 'application/json',
+      },
+      body: formData,
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(resposta, 'Erro ao atualizar item do cardápio.')
+    );
+  }
+
+  return resposta.json();
+}
+
+export async function alterarDisponibilidadeItemCardapio(
+  restauranteId,
+  cardapioCategoriaId,
+  itemId,
+  disponivel,
+  token
+) {
+  const resposta = await requisicaoHttp(
+    API_URLS.itensCardapio.disponibilidade(
+      restauranteId,
+      cardapioCategoriaId,
+      itemId
+    ),
+    {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${token}`,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+      },
+      body: JSON.stringify({ disponivel }),
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Erro ao alterar disponibilidade do item.'
+      )
+    );
+  }
+
+  return resposta.json();
+}
+
+export async function deletarItemCardapio(
+  restauranteId,
+  cardapioCategoriaId,
+  itemId,
+  token
+) {
+  const resposta = await requisicaoHttp(
+    API_URLS.itensCardapio.porId(restauranteId, cardapioCategoriaId, itemId),
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!resposta.ok) {
+    throw new Error(
+      await extrairMensagemErro(
+        resposta,
+        'Não foi possível excluir o item do cardápio.'
+      )
+    );
+  }
 }
 
 function getFormData(imagem, dados) {

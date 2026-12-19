@@ -19,6 +19,10 @@ public class UsuarioApi {
         return usuarioService.consultarRoleNoRestaurante(username, restauranteId);
     }
 
+    public void validarAdminDoRestaurante(String username, UUID restauranteId) {
+        usuarioService.validarAdminDoRestaurante(username, restauranteId);
+    }
+
     public void vincularUsuarioComoAdmin(UUID usuarioId, UUID restauranteId) {
         usuarioService.vincularUsuarioAoRestaurante(usuarioId, restauranteId, UsuarioRole.ADMIN);
     }

@@ -26,7 +26,30 @@ public class RestauranteController {
     private final UsuarioApi usuarioApi;
 
 
-    // TODO ativar restaurante
+    @PatchMapping("/{restauranteId}/ativar")
+    public ResponseEntity<RestauranteResponseDto> ativarRestaurante(
+            @PathVariable UUID restauranteId,
+            Authentication authentication
+    ) {
+        String username = authentication != null ? authentication.getName() : null;
+        RestauranteEntity restaurante = restauranteService.ativarRestaurante(restauranteId, username);
+        boolean aberto = restauranteService.restauranteEstaAberto(restaurante);
+
+        return ResponseEntity.ok(RestauranteResponseDto.fromEntity(restaurante, aberto));
+    }
+
+    @PatchMapping("/{restauranteId}/desativar")
+    public ResponseEntity<RestauranteResponseDto> desativarRestaurante(
+            @PathVariable UUID restauranteId,
+            Authentication authentication
+    ) {
+        String username = authentication != null ? authentication.getName() : null;
+        RestauranteEntity restaurante = restauranteService.desativarRestaurante(restauranteId, username);
+        boolean aberto = restauranteService.restauranteEstaAberto(restaurante);
+
+        return ResponseEntity.ok(RestauranteResponseDto.fromEntity(restaurante, aberto));
+    }
+
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<RestauranteResponseDto> criarRestaurante(
             @RequestPart("dados") @Valid CriarRestauranteRequest request,
@@ -107,7 +130,8 @@ public class RestauranteController {
                         .stream()
                         .map(restaurante -> ResumoRestauranteResponseDto.fromEntity(
                                 restaurante,
-                                restauranteService.restauranteEstaAberto(restaurante)
+                                restauranteService.restauranteEstaAberto(restaurante),
+                                restauranteService.restaurantePossuiCardapioComItem(restaurante.getId())
                         ))
                         .toList();
 

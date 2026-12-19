@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { BookOpen, Info, Pencil, Plus, Search } from 'lucide-react';
-import { Button, Toast } from '@/components/ui';
+import { BookOpen, Info, Pencil, Plus, Power, PowerOff, Search } from 'lucide-react';
+import { Button, ModalConfirmacao, Toast } from '@/components/ui';
 import { CartaoCategoriaCardapio } from '@/modules/cardapio/components/CartaoCategoriaCardapio/CartaoCategoriaCardapio';
 import { ModalCardapio } from '@/modules/cardapio/components/ModalCardapio/ModalCardapio';
 import { ModalCategoria } from '@/modules/cardapio/components/ModalCategoria/ModalCategoria';
@@ -8,30 +8,33 @@ import { ModalItemCardapio } from '@/modules/cardapio/components/ModalItemCardap
 import { useAuth } from '@/modules/autenticacao/contexts/AuthContext';
 import { usePainelRestaurante } from '@/modules/restaurante/components/LayoutPainelRestaurante/LayoutPainelRestaurante';
 import {
-  gerarIdLocal,
   recalcularPrioridades,
   reordenarComPrioridade,
 } from '@/modules/cardapio/mocks/cardapioMock';
 import {
+  ativarCardapio,
   atualizarCardapio,
   criarCardapio,
+  desativarCardapio,
   obterTodosCardapios,
 } from '@/modules/cardapio/services/CardapioService';
 import {
+  ativarCategoriaCardapio,
   atualizarCategoria,
-  criarCategoria,
   atualizarExibicaoCategorias,
-  excluirCategoria
+  criarCategoria,
+  desativarCategoriaCardapio,
+  excluirCategoria,
 } from '@/modules/cardapio/services/CategoriaService';
 import {
-  listarProdutos
-} from '@/modules/estoque/services/ProdutoService'
+  alterarDisponibilidadeItemCardapio,
+  atualizarItemCardapio,
+  criarItemCardapio,
+  deletarItemCardapio,
+} from '@/modules/cardapio/services/ItemCardapioService';
+import { listarProdutos } from '@/modules/estoque/services/ProdutoService';
 import { resolverUrlRecurso } from '@/utils/urlUtils';
 import './PaginaCardapio.css';
-
-import {
-  criarItemCardapio,
-} from '@/modules/cardapio/services/ItemCardapioService';
 
 function obterStatusCardapio(card, completo = false) {
   if (!card.ativo) {
@@ -57,6 +60,7 @@ export function PaginaCardapio() {
 
   const [termoBusca, setTermoBusca] = useState('');
   const [toast, setToast] = useState('');
+  const [erroOperacao, setErroOperacao] = useState('');
   const [produtosEstoque, setProdutosEstoque] = useState([]);
   const [categoriasRestaurante, setCategoriasRestaurante] = useState([]);
   const [cardapios, setCardapios] = useState([]);
@@ -65,38 +69,37 @@ export function PaginaCardapio() {
   const [indiceArrastado, setIndiceArrastado] = useState(null);
   const [carregandoDados, setCarregandoDados] = useState(true);
 
-  // null = modal fechado | objeto = modal aberto
+  const [categoriasProcessando, setCategoriasProcessando] = useState({});
+  const [itensProcessando, setItensProcessando] = useState({});
+
   const [modalCardapio, setModalCardapio] = useState(null);
   const [modalCategoria, setModalCategoria] = useState(null);
   const [modalItem, setModalItem] = useState(null);
 
+  const [confirmacao, setConfirmacao] = useState(null);
+  const [processandoConfirmacao, setProcessandoConfirmacao] = useState(false);
+  const [erroConfirmacao, setErroConfirmacao] = useState('');
+
   useEffect(() => {
     if (!restaurante?.id || !token) return;
     let ativo = true;
-
     setCarregandoDados(true);
 
     Promise.all([
       obterTodosCardapios(restaurante.id, token),
-      listarProdutos(restaurante.id, token), 
+      listarProdutos(restaurante.id, token),
     ])
       .then(([listaCardapios, listaProdutos]) => {
         if (!ativo) return;
-
         const dadosCardapios = Array.isArray(listaCardapios) ? listaCardapios : [];
-        const dadosProdutos = Array.isArray(listaProdutos) ? listaProdutos : [];
-
         setCardapios(dadosCardapios);
-        setProdutosEstoque(dadosProdutos);
-
+        setProdutosEstoque(Array.isArray(listaProdutos) ? listaProdutos : []);
         if (dadosCardapios.length > 0) {
           setCardapioSelecionadoId((atual) => atual ?? dadosCardapios[0].id);
         }
       })
       .catch((erro) => {
-        if (!ativo) return;
-        console.error('Erro ao carregar dados do cardápio:', erro);
-        setToast(erro?.message || 'Erro ao carregar dados do cardápio');
+        if (ativo) setErroOperacao(erro?.message || 'Erro ao carregar cardápios.');
       })
       .finally(() => {
         if (ativo) setCarregandoDados(false);
@@ -127,12 +130,11 @@ export function PaginaCardapio() {
       : categoriasDoCardapio;
   }, [categoriasDoCardapio, termoBusca]);
 
-  // ==================== HELPERS DE ESTADO ====================
-  function atualizarCategorias(transformador) {
-    if (!cardapioAtual) return;
+  function atualizarCategorias(transformador, idAlvo = cardapioAtual?.id) {
+    if (!idAlvo) return;
     setCardapios((lista) =>
       lista.map((card) =>
-        card.id === cardapioAtual.id
+        card.id === idAlvo
           ? { ...card, categorias: transformador(card.categorias || []) }
           : card
       )
@@ -142,28 +144,38 @@ export function PaginaCardapio() {
   function atualizarItens(vinculoId, transformador) {
     atualizarCategorias((lista) =>
       lista.map((cat) =>
-        cat.id === vinculoId ? { ...cat, itens: transformador(cat.itens) } : cat
+        cat.id === vinculoId ? { ...cat, itens: transformador(cat.itens || []) } : cat
       )
     );
   }
 
-  function alternarExpansao(vinculoId) {
-    setIdsExpandidos((atual) => ({ ...atual, [vinculoId]: !atual[vinculoId] }));
+  function abrirConfirmacao(config) {
+    setErroConfirmacao('');
+    setConfirmacao(config);
+  }
+
+  async function executarConfirmacao() {
+    if (!confirmacao) return;
+    try {
+      setProcessandoConfirmacao(true);
+      setErroConfirmacao('');
+      await confirmacao.acao();
+      setConfirmacao(null);
+    } catch (erro) {
+      setErroConfirmacao(erro?.message || 'Não foi possível concluir a operação.');
+    } finally {
+      setProcessandoConfirmacao(false);
+    }
   }
 
   // ==================== CARDÁPIOS ====================
   async function salvarCardapio(dados) {
     if (!restaurante?.id) return;
     const emEdicao = modalCardapio?.emEdicao;
-
     try {
+      setErroOperacao('');
       if (emEdicao) {
-        const atualizado = await atualizarCardapio(
-          restaurante.id,
-          emEdicao.id,
-          dados,
-          token
-        );
+        const atualizado = await atualizarCardapio(restaurante.id, emEdicao.id, dados, token);
         setCardapios((lista) =>
           lista.map((c) => (c.id === emEdicao.id ? { ...c, ...atualizado } : c))
         );
@@ -176,9 +188,29 @@ export function PaginaCardapio() {
         setToast('Novo cardápio criado');
       }
     } catch (erro) {
-      console.error('Erro ao salvar cardápio:', erro);
-      setToast(erro?.message || 'Erro ao salvar cardápio');
+      setErroOperacao(erro?.message || 'Erro ao salvar cardápio.');
     }
+  }
+
+  function solicitarStatusCardapio(cardapio) {
+    const ativar = !cardapio.ativo;
+    abrirConfirmacao({
+      titulo: ativar ? 'Ativar cardápio' : 'Desativar cardápio',
+      mensagem: ativar
+        ? `Deseja ativar o cardápio "${cardapio.nome}"? Ele ficará disponível para os clientes.`
+        : `Deseja pausar o cardápio "${cardapio.nome}"? Ele deixará de aparecer para os clientes.`,
+      textoConfirmar: ativar ? 'Ativar cardápio' : 'Desativar cardápio',
+      varianteConfirmar: ativar ? 'sucesso' : 'perigo',
+      acao: async () => {
+        const atualizado = ativar
+          ? await ativarCardapio(restaurante.id, cardapio.id, token)
+          : await desativarCardapio(restaurante.id, cardapio.id, token);
+        setCardapios((lista) =>
+          lista.map((c) => (c.id === cardapio.id ? { ...c, ...atualizado } : c))
+        );
+        setToast(ativar ? 'Cardápio ativado' : 'Cardápio desativado');
+      },
+    });
   }
 
   // ==================== CATEGORIAS ====================
@@ -187,176 +219,174 @@ export function PaginaCardapio() {
       setIndiceArrastado(null);
       return;
     }
-
-    const listaAnterior = cardapioAtual.categorias || []
-    const novaLista = reordenarComPrioridade(
-      listaAnterior,
-      indiceArrastado,
-      indiceDestino
-    );
-
-    // Atualiza a lista na tela
+    const listaAnterior = cardapioAtual.categorias || [];
+    const novaLista = reordenarComPrioridade(listaAnterior, indiceArrastado, indiceDestino);
     atualizarCategorias(() => novaLista);
-      setIndiceArrastado(null);
+    setIndiceArrastado(null);
 
-    let prioridadesAnteriores = {}
-    let cont = 0
-    for (const cat of listaAnterior) {
-      prioridadesAnteriores[cont++] = cat
-    }
-
-    let objetosTrocados = []
-    for (let i = 0; i < novaLista.length; i++) {
-      // elementos trocados
-      if (prioridadesAnteriores[i].id !== novaLista[i].id) {
-        objetosTrocados.push({
-          "categoriaCardapioId" : novaLista[i].id,
-          "prioridadeExibicao" : i
-        })
-      }
-    }
-    console.log('Alteradas:', objetosTrocados);
+    const trocados = novaLista
+      .map((cat, i) =>
+        listaAnterior[i]?.id !== cat.id
+          ? { categoriaCardapioId: cat.id, prioridadeExibicao: i }
+          : null
+      )
+      .filter(Boolean);
 
     try {
-      await atualizarExibicaoCategorias(
-        restaurante.id,
-        { categorias : objetosTrocados },
-        token
-      )
-    }
-    catch (erro) {
+      await atualizarExibicaoCategorias(restaurante.id, { categorias: trocados }, token);
+    } catch {
       atualizarCategorias(() => listaAnterior);
-      console.error('Erro ao atualizar ordem das categorias:', erro);
     }
   }
 
   async function salvarCategoria(dados) {
     if (!restaurante?.id || !cardapioAtual?.id) return;
     const emEdicao = modalCategoria?.emEdicao;
-
     try {
+      setErroOperacao('');
       if (emEdicao) {
-        const res = await atualizarCategoria(
-          restaurante.id,
-          emEdicao.id,
-          dados,
-          token
+        const res = await atualizarCategoria(restaurante.id, emEdicao.id, dados, token);
+        const atualizarObj = (c) => ({
+          ...c,
+          nome: res?.nome ?? dados.nome,
+          descricao: res?.descricao ?? dados.descricao,
+        });
+        setCategoriasRestaurante((l) =>
+          l.map((cat) => (cat.id === emEdicao.categoriaId ? atualizarObj(cat) : cat))
         );
-        const novoNome = res?.nome ?? dados.nome;
-        const novaDescricao = res?.descricao ?? dados.descricao;
-        const idCat = emEdicao.categoriaId;
-
-        const atualizarObj = (c) => ({ ...c, nome: novoNome, descricao: novaDescricao });
-
-        setCategoriasRestaurante((lista) =>
-          lista.map((cat) => (cat.id === idCat ? atualizarObj(cat) : cat))
-        );
-        setCardapios((lista) =>
-          lista.map((card) => ({
+        setCardapios((l) =>
+          l.map((card) => ({
             ...card,
-            categorias: card.categorias.map((c) =>
-              c.categoriaId === idCat ? atualizarObj(c) : c
+            categorias: (card.categorias || []).map((c) =>
+              c.categoriaId === emEdicao.categoriaId ? atualizarObj(c) : c
             ),
           }))
         );
         setToast('Categoria atualizada');
       } else {
-        const nova = await criarCategoria(
-          restaurante.id,
-          cardapioAtual.id,
-          dados,
-          token
-        );
+        const nova = await criarCategoria(restaurante.id, cardapioAtual.id, dados, token);
         const vinculo = { ...nova, itens: nova.itens || [] };
-
         if (!dados.categoriaExistenteId && vinculo.categoriaId) {
-          setCategoriasRestaurante((lista) => [
-            ...lista,
+          setCategoriasRestaurante((l) => [
+            ...l,
             { id: vinculo.categoriaId, nome: vinculo.nome, descricao: vinculo.descricao },
           ]);
         }
-
-        atualizarCategorias((lista) => recalcularPrioridades([...lista, vinculo]));
-        setIdsExpandidos((atual) => ({ ...atual, [vinculo.id]: true }));
-        setToast('Categoria vinculada ao cardápio');
+        atualizarCategorias((l) => recalcularPrioridades([...l, vinculo]));
+        setIdsExpandidos((a) => ({ ...a, [vinculo.id]: true }));
+        setToast('Categoria adicionada');
       }
     } catch (erro) {
-      console.error('Erro ao salvar categoria:', erro);
-      setToast(erro?.message || 'Erro ao salvar categoria');
+      setErroOperacao(erro?.message || 'Erro ao salvar categoria.');
     }
   }
 
-  async function removerCategoria(cat) {
-  if (!restaurante?.id) return;
-
-  if (!window.confirm(`Remover a categoria "${cat.nome}" deste cardápio?`)) return;
-
-  const listaAnterior = cardapioAtual?.categorias || [];
-
-  atualizarCategorias((lista) =>
-    recalcularPrioridades(lista.filter((c) => c.id !== cat.id))
-  );
-
-  try {
-    await excluirCategoria(restaurante.id, cat.id, token);
-    setToast('Categoria removida do cardápio');
-  } catch (error) {
-    console.error(error);
-    atualizarCategorias(() => listaAnterior);
-  }
-}
-
-  // ==================== ITENS ====================
-// ==================== ITENS ====================
-  async function salvarItem(dadosItem) {
-    if (!restaurante?.id) return;
-    const categoria = modalItem?.categoria;
-    const emEdicao = modalItem?.emEdicao;
-    if (!categoria) return;
+  async function alternarAtivoCategoria(categoria) {
+    if (!restaurante?.id || !cardapioAtual?.id || categoriasProcessando[categoria.id]) return;
+    const ativar = categoria.ativo === false;
+    const cardapioIdAlvo = cardapioAtual.id;
 
     try {
-      if (emEdicao) {
-        atualizarItens(categoria.id, (itens) =>
-          itens.map((i) => (i.id === emEdicao.id ? { ...i, ...dadosItem } : i))
-        );
-        setToast('Item atualizado');
-      } else {
-        const novoItem = await criarItemCardapio(
-          restaurante.id,
-          categoria.id,
-          dadosItem,
-          token
-        );
+      setErroOperacao('');
+      setCategoriasProcessando((a) => ({ ...a, [categoria.id]: true }));
+      const atualizada = ativar
+        ? await ativarCategoriaCardapio(restaurante.id, categoria.id, token)
+        : await desativarCategoriaCardapio(restaurante.id, categoria.id, token);
 
-        atualizarItens(categoria.id, (itens) =>
-          recalcularPrioridades([...(itens || []), novoItem])
-        );
-        setIdsExpandidos((atual) => ({ ...atual, [categoria.id]: true }));
-        setToast('Item adicionado à categoria');
-      }
+      atualizarCategorias(
+        (lista) =>
+          lista.map((c) =>
+            c.id === categoria.id ? { ...c, ...atualizada, itens: atualizada.itens || [] } : c
+          ),
+        cardapioIdAlvo
+      );
+      setToast(ativar ? 'Categoria e itens ativados' : 'Categoria e itens desativados');
     } catch (erro) {
-      console.error('Erro ao salvar item:', erro);
-      setToast(erro?.message || 'Erro ao adicionar item à categoria');
+      setErroOperacao(erro?.message || 'Erro ao alterar categoria.');
+    } finally {
+      setCategoriasProcessando((a) => ({ ...a, [categoria.id]: false }));
     }
   }
 
-  function reordenarItens(vinculoId, origem, destino) {
-    atualizarItens(vinculoId, (itens) =>
-      reordenarComPrioridade(itens, origem, destino)
-    );
+  function solicitarRemocaoCategoria(cat) {
+    abrirConfirmacao({
+      titulo: 'Remover categoria',
+      mensagem: `Deseja remover a categoria "${cat.nome}" deste cardápio?`,
+      textoConfirmar: 'Remover',
+      varianteConfirmar: 'perigo',
+      acao: async () => {
+        await excluirCategoria(restaurante.id, cat.id, token);
+        atualizarCategorias((l) => recalcularPrioridades(l.filter((c) => c.id !== cat.id)));
+        setToast('Categoria removida');
+      },
+    });
   }
 
-  function alternarDisponibilidadeItem(vinculoId, itemId) {
-    atualizarItens(vinculoId, (itens) =>
-      itens.map((i) => (i.id === itemId ? { ...i, disponivel: !i.disponivel } : i))
-    );
+  // ==================== ITENS ====================
+  async function salvarItem(dadosItem) {
+    if (!restaurante?.id || !modalItem?.categoria) return;
+    const { categoria, emEdicao } = modalItem;
+    setErroOperacao('');
+
+    if (emEdicao) {
+      const atualizado = await atualizarItemCardapio(
+        restaurante.id,
+        categoria.id,
+        emEdicao.id,
+        dadosItem,
+        token
+      );
+      atualizarItens(categoria.id, (itens) =>
+        itens.map((i) => (i.id === emEdicao.id ? atualizado : i))
+      );
+      setToast('Item atualizado');
+    } else {
+      const novo = await criarItemCardapio(restaurante.id, categoria.id, dadosItem, token);
+      atualizarItens(categoria.id, (itens) => recalcularPrioridades([...itens, novo]));
+      setIdsExpandidos((a) => ({ ...a, [categoria.id]: true }));
+      setToast('Item adicionado');
+    }
   }
 
-  function removerItem(vinculoId, item) {
-    if (!window.confirm(`Remover o item "${item.nomeComercial}" da categoria?`)) return;
-    atualizarItens(vinculoId, (itens) =>
-      recalcularPrioridades(itens.filter((i) => i.id !== item.id))
-    );
+  async function alternarDisponibilidadeItem(vinculoId, item) {
+    if (!restaurante?.id || itensProcessando[item.id]) return;
+    const novoStatus = !item.disponivel;
+
+    try {
+      setErroOperacao('');
+      setItensProcessando((a) => ({ ...a, [item.id]: true }));
+      const atualizado = await alterarDisponibilidadeItemCardapio(
+        restaurante.id,
+        vinculoId,
+        item.id,
+        novoStatus,
+        token
+      );
+      atualizarItens(vinculoId, (itens) =>
+        itens.map((i) => (i.id === item.id ? atualizado : i))
+      );
+      setToast(novoStatus ? 'Item ativado' : 'Item desativado');
+    } catch (erro) {
+      setErroOperacao(erro?.message || 'Erro ao alterar disponibilidade do item.');
+    } finally {
+      setItensProcessando((a) => ({ ...a, [item.id]: false }));
+    }
+  }
+
+  function solicitarRemocaoItem(vinculoId, item) {
+    abrirConfirmacao({
+      titulo: 'Excluir item',
+      mensagem: `Deseja remover "${item.nomeComercial}" do cardápio?`,
+      textoConfirmar: 'Excluir',
+      varianteConfirmar: 'perigo',
+      acao: async () => {
+        await deletarItemCardapio(restaurante.id, vinculoId, item.id, token);
+        atualizarItens(vinculoId, (itens) =>
+          recalcularPrioridades(itens.filter((i) => i.id !== item.id))
+        );
+        setToast('Item removido');
+      },
+    });
   }
 
   const statusAtual = cardapioAtual ? obterStatusCardapio(cardapioAtual, true) : null;
@@ -366,10 +396,8 @@ export function PaginaCardapio() {
       <div className="pagina-estoque__cabecalho">
         <div>
           <h1 className="pagina-estoque__titulo">Cardápios</h1>
-        
           <p className="pagina-estoque__subtitulo">
-            Selecione um cardápio registrado para gerenciar suas categorias e
-            itens ou cadastre um novo cardápio
+            Selecione um cardápio para gerenciar suas categorias e itens ou crie um novo
           </p>
         </div>
 
@@ -383,16 +411,17 @@ export function PaginaCardapio() {
         </Button>
       </div>
 
+      {erroOperacao && (
+        <div className="pagina-restaurantes__alerta-erro" role="alert">
+          {erroOperacao}
+        </div>
+      )}
+
       {!carregandoDados && produtosEstoque.length === 0 && (
-            <div className="pagina-restaurantes__alerta-erro" role="alert">
-              <p>
-                <strong>Nenhum produto disponível:</strong> você precisará criar
-                produtos e suas fichas técnicas na aba de Estoque antes de associá-los aos itens
-                do cardápio.
-              </p>
-            </div>
-            )
-          }
+        <div className="pagina-restaurantes__alerta-erro" role="alert">
+          Cadastre produtos na aba de Estoque antes de adicionar itens ao cardápio.
+        </div>
+      )}
 
       <section className="cardapios-seletor" aria-label="Cardápios registrados">
         {cardapios.map((card) => {
@@ -447,20 +476,33 @@ export function PaginaCardapio() {
                 </span>
                 <h2 className="cardapio-banner__titulo">{cardapioAtual.nome}</h2>
                 {cardapioAtual.descricao && (
-                  <p className="cardapio-banner__descricao">
-                    {cardapioAtual.descricao}
-                  </p>
+                  <p className="cardapio-banner__descricao">{cardapioAtual.descricao}</p>
                 )}
               </div>
 
-              <button
-                type="button"
-                className="cardapio-banner__btn-editar"
-                onClick={() => setModalCardapio({ emEdicao: cardapioAtual })}
-              >
-                <Pencil size={14} />
-                <span>Editar cardápio</span>
-              </button>
+              <div className="cardapio-banner__acoes">
+                <button
+                  type="button"
+                  className={`cardapio-banner__btn-acao ${
+                    cardapioAtual.ativo
+                      ? 'cardapio-banner__btn-acao--desativar'
+                      : 'cardapio-banner__btn-acao--ativar'
+                  }`}
+                  onClick={() => solicitarStatusCardapio(cardapioAtual)}
+                >
+                  {cardapioAtual.ativo ? <PowerOff size={14} /> : <Power size={14} />}
+                  <span>{cardapioAtual.ativo ? 'Desativar cardápio' : 'Ativar cardápio'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  className="cardapio-banner__btn-editar"
+                  onClick={() => setModalCardapio({ emEdicao: cardapioAtual })}
+                >
+                  <Pencil size={14} />
+                  <span>Editar cardápio</span>
+                </button>
+              </div>
             </div>
           </section>
 
@@ -489,9 +531,8 @@ export function PaginaCardapio() {
           <div className="cardapio-aviso-ordem" role="note">
             <Info size={17} className="cardapio-aviso-ordem__icone" />
             <p>
-              <strong>Ordem no cardápio:</strong> arraste e solte tanto as
-              categorias quanto os itens pelo ícone <strong>⋮⋮</strong> com o
-              mouse para definir a ordem em que aparecerão para os clientes.
+              Arraste categorias e itens pelo ícone <strong>⋮⋮</strong> para definir a
+              ordem de exibição.
             </p>
           </div>
 
@@ -499,7 +540,7 @@ export function PaginaCardapio() {
             <div className="cardapio-vazio">
               {buscaAtiva
                 ? `Nenhuma categoria encontrada para "${termoBusca}".`
-                : 'Nenhuma categoria vinculada a este cardápio. Clique em "+ Nova categoria" para começar.'}
+                : 'Nenhuma categoria neste cardápio. Clique em "+ Nova categoria" para começar.'}
             </div>
           ) : (
             <div className="cardapio-lista-categorias">
@@ -510,24 +551,25 @@ export function PaginaCardapio() {
                   expandida={Boolean(idsExpandidos[categoria.id])}
                   estaArrastando={indiceArrastado === indice}
                   arrasteDesabilitado={buscaAtiva}
-                  aoAlternarExpansao={alternarExpansao}
+                  processandoCategoria={Boolean(categoriasProcessando[categoria.id])}
+                  itensProcessando={itensProcessando}
+                  aoAlternarExpansao={(id) =>
+                    setIdsExpandidos((a) => ({ ...a, [id]: !a[id] }))
+                  }
                   aoIniciarArraste={() => setIndiceArrastado(indice)}
                   aoPassarPorCima={(e) => e.preventDefault()}
                   aoSoltar={() => aoSoltarCategoria(indice)}
                   aoFinalizarArraste={() => setIndiceArrastado(null)}
-                  aoAdicionarItem={(cat) =>
-                    setModalItem({ categoria: cat, emEdicao: null })
-                  }
-                  aoEditarCategoria={(cat) =>
-                    setModalCategoria({ emEdicao: cat })
-                  }
-                  aoRemoverCategoria={removerCategoria}
-                  aoEditarItem={(cat, item) =>
-                    setModalItem({ categoria: cat, emEdicao: item })
-                  }
-                  aoRemoverItem={removerItem}
+                  aoAdicionarItem={(cat) => setModalItem({ categoria: cat, emEdicao: null })}
+                  aoAlternarAtivoCategoria={alternarAtivoCategoria}
+                  aoEditarCategoria={(cat) => setModalCategoria({ emEdicao: cat })}
+                  aoRemoverCategoria={solicitarRemocaoCategoria}
+                  aoEditarItem={(cat, item) => setModalItem({ categoria: cat, emEdicao: item })}
+                  aoRemoverItem={solicitarRemocaoItem}
                   aoAlternarDisponibilidadeItem={alternarDisponibilidadeItem}
-                  aoReordenarItens={reordenarItens}
+                  aoReordenarItens={(id, orig, dest) =>
+                    atualizarItens(id, (itens) => reordenarComPrioridade(itens, orig, dest))
+                  }
                 />
               ))}
             </div>
@@ -559,6 +601,18 @@ export function PaginaCardapio() {
         imagemUrl={resolverUrlRecurso(modalItem?.emEdicao?.imagemUri)}
         aoFechar={() => setModalItem(null)}
         aoSalvar={salvarItem}
+      />
+
+      <ModalConfirmacao
+        aberto={Boolean(confirmacao)}
+        titulo={confirmacao?.titulo}
+        mensagem={confirmacao?.mensagem}
+        erro={erroConfirmacao}
+        textoConfirmar={confirmacao?.textoConfirmar}
+        varianteConfirmar={confirmacao?.varianteConfirmar}
+        processando={processandoConfirmacao}
+        aoConfirmar={executarConfirmacao}
+        aoFechar={() => setConfirmacao(null)}
       />
 
       <Toast

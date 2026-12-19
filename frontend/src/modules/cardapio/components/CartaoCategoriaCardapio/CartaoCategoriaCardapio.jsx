@@ -18,22 +18,20 @@ function formatarMoeda(valor) {
   });
 }
 
-/**
- * Cartão de uma categoria dentro do cardápio selecionado.
- * Permite reordenar a própria categoria por drag-and-drop, expandir/recolher pela seta
- * e também reposicionar os itens internos via drag-and-drop.
- */
 export function CartaoCategoriaCardapio({
   categoria,
   expandida,
   estaArrastando,
   arrasteDesabilitado,
+  processandoCategoria = false,
+  itensProcessando = {},
   aoAlternarExpansao,
   aoIniciarArraste,
   aoPassarPorCima,
   aoSoltar,
   aoFinalizarArraste,
   aoAdicionarItem,
+  aoAlternarAtivoCategoria,
   aoEditarCategoria,
   aoRemoverCategoria,
   aoEditarItem,
@@ -42,11 +40,12 @@ export function CartaoCategoriaCardapio({
   aoReordenarItens,
 }) {
   const itens = categoria.itens || [];
+  const categoriaAtiva = categoria.ativo !== false;
   const [indiceItemArrastado, setIndiceItemArrastado] = useState(null);
 
   return (
     <section
-      className={`cat-card ${
+      className={`cat-card ${!categoriaAtiva ? 'cat-card--inativa' : ''} ${
         estaArrastando ? 'cat-card--arrastando' : ''
       }`.trim()}
       draggable={!arrasteDesabilitado && indiceItemArrastado === null}
@@ -55,7 +54,6 @@ export function CartaoCategoriaCardapio({
       onDrop={aoSoltar}
       onDragEnd={aoFinalizarArraste}
     >
-      {/* Cabeçalho da Categoria */}
       <div className="cat-card__cabecalho">
         <div className="cat-card__esquerda">
           <span
@@ -64,8 +62,8 @@ export function CartaoCategoriaCardapio({
             }`.trim()}
             title={
               arrasteDesabilitado
-                ? 'Limpe a busca para reordenar as categorias'
-                : 'Arraste para mudar a posição da categoria'
+                ? 'Limpe a busca para reordenar'
+                : 'Arraste para mudar a posição'
             }
           >
             <GripVertical size={18} />
@@ -96,6 +94,27 @@ export function CartaoCategoriaCardapio({
             {itens.length} {itens.length === 1 ? 'item' : 'itens'}
           </span>
 
+          <label
+            className={`ui-toggle ${
+              processandoCategoria ? 'ui-toggle--desabilitado' : ''
+            }`}
+            title="Ativar ou desativar categoria e seus itens"
+          >
+            <input
+              type="checkbox"
+              className="ui-toggle__input"
+              checked={categoriaAtiva}
+              disabled={processandoCategoria}
+              onChange={() => aoAlternarAtivoCategoria(categoria)}
+            />
+            <span className="ui-toggle__trilho" aria-hidden="true">
+              <span className="ui-toggle__bolinha" />
+            </span>
+            <span className="ui-toggle__texto">
+              {categoriaAtiva ? 'Ativa' : 'Inativa'}
+            </span>
+          </label>
+
           <button
             type="button"
             className="cat-card__btn-icone"
@@ -109,7 +128,7 @@ export function CartaoCategoriaCardapio({
             type="button"
             className="cat-card__btn-icone cat-card__btn-icone--perigo"
             onClick={() => aoRemoverCategoria(categoria)}
-            title="Remover categoria deste cardápio"
+            title="Remover categoria"
           >
             <Trash2 size={15} />
           </button>
@@ -119,30 +138,25 @@ export function CartaoCategoriaCardapio({
             className="cat-card__btn-seta"
             onClick={() => aoAlternarExpansao(categoria.id)}
             aria-expanded={expandida}
-            aria-label={
-              expandida
-                ? 'Recolher itens da categoria'
-                : 'Expandir itens da categoria'
-            }
+            aria-label={expandida ? 'Recolher itens' : 'Expandir itens'}
           >
             {expandida ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </button>
         </div>
       </div>
 
-      {/* Lista expansível e reordenável de Itens da Categoria */}
       {expandida && (
         <div className="cat-card__lista-itens">
           {itens.length === 0 ? (
             <p className="cat-card__vazio">
-              Nenhum item cadastrado nesta categoria. Clique em &quot;Adicionar
-              Item&quot; para vincular um produto.
+              Nenhum item cadastrado nesta categoria.
             </p>
           ) : (
             itens.map((item, indiceItem) => {
-              const urlImagem =
-                item.imagemPreview ||
-                (item.imagemUri ? resolverUrlRecurso(item.imagemUri) : '');
+              const urlImagem = item.imagemUri
+                ? resolverUrlRecurso(item.imagemUri)
+                : '';
+              const processandoItem = Boolean(itensProcessando[item.id]);
 
               return (
                 <div
@@ -183,7 +197,7 @@ export function CartaoCategoriaCardapio({
                   <div className="item-linha__principal">
                     <span
                       className="cat-card__alca"
-                      title="Arraste para reposicionar este item na categoria"
+                      title="Arraste para reposicionar"
                     >
                       <GripVertical size={17} />
                     </span>
@@ -212,7 +226,6 @@ export function CartaoCategoriaCardapio({
 
                   <div className="item-linha__gerenciamento">
                     <div className="item-linha__bloco-preco">
-                      <span className="item-linha__rotulo-pequeno">Preço</span>
                       <strong className="item-linha__preco">
                         {formatarMoeda(item.preco)}
                       </strong>
@@ -221,17 +234,26 @@ export function CartaoCategoriaCardapio({
                       </span>
                     </div>
 
-                    <label className="item-linha__switch-box">
-                      <span className="item-linha__rotulo-pequeno">
-                        {item.disponivel ? 'Disponível' : 'Esgotado'}
-                      </span>
+                    <label
+                      className={`ui-toggle ${
+                        processandoItem ? 'ui-toggle--desabilitado' : ''
+                      }`}
+                    >
                       <input
                         type="checkbox"
-                        checked={item.disponivel}
+                        className="ui-toggle__input"
+                        checked={Boolean(item.disponivel)}
+                        disabled={processandoItem}
                         onChange={() =>
-                          aoAlternarDisponibilidadeItem(categoria.id, item.id)
+                          aoAlternarDisponibilidadeItem(categoria.id, item)
                         }
                       />
+                      <span className="ui-toggle__trilho" aria-hidden="true">
+                        <span className="ui-toggle__bolinha" />
+                      </span>
+                      <span className="ui-toggle__texto">
+                        {item.disponivel ? 'Ativo' : 'Inativo'}
+                      </span>
                     </label>
 
                     <div className="item-linha__acoes">
@@ -247,7 +269,7 @@ export function CartaoCategoriaCardapio({
                         type="button"
                         className="cat-card__btn-icone cat-card__btn-icone--perigo"
                         onClick={() => aoRemoverItem(categoria.id, item)}
-                        title="Remover item"
+                        title="Excluir item"
                       >
                         <Trash2 size={15} />
                       </button>
